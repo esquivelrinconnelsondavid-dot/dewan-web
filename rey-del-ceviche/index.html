@@ -373,7 +373,7 @@ function leerComprobante(file, listo) {
       var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(img, 0, 0, c.width, c.height);
       var q = .82, url = c.toDataURL('image/jpeg', q);
       while (url.length > 2.6e6 && q > .4) { q -= .12; url = c.toDataURL('image/jpeg', q); }
-      form.comp = url; form.compPrev = c.toDataURL('image/jpeg', .5); listo(null);
+      form.comp = url; form.compRuta = null; form.compPrev = c.toDataURL('image/jpeg', .5); listo(null);
     };
     img.onerror = function () { listo('No pudimos abrir esa imagen. Pruebe con una captura de pantalla del comprobante.'); };
     img.src = rd.result;
@@ -455,12 +455,20 @@ function confirmar() {
     restaurante_id: CFG.rid, tok: TOK, nombre: form.nombre.trim(), tel: tel, modo: modo === 'dom' ? 'delivery' : 'retiro',
     coords: modo === 'dom' ? { lat: loc.lat, lng: loc.lng } : null, referencia: modo === 'dom' ? form.ref.trim() : '',
     items: cart.map(function (x) { return { n: x.n, q: x.q, p: Math.round(pre(byId[x.id], x.opts) * 100) / 100, o: x.opts.map(function (o) { return o.n; }) }; }),
-    pago: form.pago, comprobante: form.pago === 'Transferencia' ? form.comp : null
+    pago: form.pago
   };
   enviando = true; openCart();
-  var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
-  fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
-    .then(function (r) { return r.json(); })
+  var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 60000);
+  // 30-nov-2026: la foto del comprobante sube DIRECTO a Storage con una URL firmada de un solo uso (no pasa por n8n)
+  var post = function (b) { return fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.json(); }); };
+  var subirComp = form.pago !== 'Transferencia' || !form.comp ? Promise.resolve(null) : (form.compRuta ? Promise.resolve(form.compRuta) :
+    post({ firmar_comprobante: true, restaurante_id: CFG.rid, tok: TOK }).then(function (f) {
+      if (!f || !f.ok) throw new Error('firmar');
+      return fetch(form.comp).then(function (r) { return r.blob(); }).then(function (blob) {
+        return fetch(f.subir, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }, body: blob });
+      }).then(function (r) { if (!r.ok) throw new Error('subir'); form.compRuta = f.ruta; return f.ruta; });
+    }));
+  subirComp.then(function (ruta) { if (ruta) body.comprobante_ruta = ruta; return post(body); })
     .then(function (r) {
       clearTimeout(t); enviando = false;
       if (r && r.ok) return listo(r);
@@ -482,7 +490,7 @@ function listo(r) {
     '<a class="bigbtn" href="' + esc(r.seguimiento) + '"><span>Seguir mi pedido</span><span>→</span></a>' +
     '<button type="button" class="bigbtn alt" data-close>Volver a la carta</button></div>');
   guardar('ultimo', { codigo: r.codigo, seg: r.seguimiento, ts: Date.now() });
-  cart = []; TOK = null; form.comp = null; form.compPrev = null; paintCart();
+  cart = []; TOK = null; form.comp = null; form.compRuta = null; form.compPrev = null; paintCart();
 }
 
 /* ---------- eventos ---------- */

@@ -123,6 +123,10 @@
   .precio.total b{color:var(--rojo);font-size:22px}
   .cta-banco{background:#F0F7FF;border:1px solid #BFDBFE;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
   .cta-banco .t{font-weight:800;color:#1D4ED8;margin-bottom:4px}
+  .cta-banco .t.ok{color:#15803D}
+  .subir-comp{display:block;margin-top:10px;padding:13px;border-radius:12px;background:#1D4ED8;color:#fff;text-align:center;font-weight:800;cursor:pointer}
+  .subir-comp.ok{background:#fff;color:#1D4ED8;border:1.5px solid #1D4ED8}
+  .subir-comp input{position:absolute;width:1px;height:1px;opacity:0}
   .cta-banco div{display:flex;gap:8px;align-items:center;padding:3px 0}
   .cta-banco span{color:#64748B;min-width:62px}
   .cta-banco b.num{font-variant-numeric:tabular-nums;letter-spacing:.02em}
@@ -619,6 +623,45 @@
   var CUENTAS_LOCAL = {
     '76be3a55-f8f9-5946-b90f-fb267382287a': [{ banco: 'Banco Pichincha', tipo: '', numero: '6323126200', titular: 'Byron Parra', identificacion: '0603452327' }]
   };
+  var API_SIS = 'https://n8n.dewansas.com/webhook/sistema-pedido-web', COMP_EST = { subiendo: false, err: '' };
+  function postSis(b) { return fetch(API_SIS, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }); }
+  function achicarComp(file) {
+    return new Promise(function (ok, mal) {
+      if (!file || !/^image\//.test(file.type)) return mal(new Error('Elija una foto (captura o imagen) del comprobante.'));
+      var rd = new FileReader();
+      rd.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement('canvas');
+          cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+          var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+          cv.toBlob(function (bl) { bl ? ok(bl) : mal(new Error('No pudimos preparar la foto.')); }, 'image/jpeg', .82);
+        };
+        img.onerror = function () { mal(new Error('No pudimos abrir esa imagen. Pruebe con una captura de pantalla.')); };
+        img.src = rd.result;
+      };
+      rd.onerror = function () { mal(new Error('No pudimos leer la foto.')); };
+      rd.readAsDataURL(file);
+    });
+  }
+  document.addEventListener('change', function (e) {
+    if (!e.target || e.target.id !== 'segComp' || COMP_EST.subiendo) return;
+    var file = e.target.files && e.target.files[0], ruta = '';
+    COMP_EST.subiendo = true; COMP_EST.err = ''; pintarDetalle();
+    achicarComp(file).then(function (bl) {
+      return postSis({ firmar_comprobante: true, token: token }).then(function (f) {
+        if (!f || !f.ok) throw new Error('No se pudo preparar la subida. Intente otra vez.');
+        ruta = f.ruta;
+        return fetch(f.subir, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }, body: bl });
+      });
+    }).then(function (r) {
+      if (!r.ok) throw new Error('No se pudo subir la foto. Revise el internet e intente otra vez.');
+      return postSis({ registrar_comprobante: true, token: token, ruta: ruta });
+    }).then(function (g) {
+      if (!g || !g.ok) throw new Error((g && g.msj) || 'No se pudo guardar el comprobante.');
+      pedido.comprobante_url = g.comprobante; COMP_EST.subiendo = false; pintarDetalle();
+    }).catch(function (err) { COMP_EST.subiendo = false; COMP_EST.err = (err && err.message) || 'No se pudo subir.'; pintarDetalle(); });
+  });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-copiar]'); if (!b) return;
     var v = b.getAttribute('data-copiar');
@@ -683,15 +726,7 @@
         (pedido.recibo_url ? ' <a href="' + esc(pedido.recibo_url) + '" target="_blank" rel="noopener" style="color:#92400E;font-weight:800">Ver foto 📎</a>' : '') +
         '</div>';
     }
-    // Pago por transferencia en un local del sistema: sus datos bancarios (30-nov-2026, El Rey del Ceviche)
     var ctas = esSistema && /transf/i.test(String(pago || '')) ? (CUENTAS_LOCAL[pedido.restaurante_id] || []) : [];
-    ctas.forEach(function (c) {
-      p += '<div class="cta-banco"><div class="t">Datos para la transferencia</div>' +
-        '<div><span>Banco</span><b>' + esc(c.banco) + '</b></div>' + (c.tipo ? '<div><span>Tipo</span><b>' + esc(c.tipo) + '</b></div>' : '') +
-        '<div><span>Cuenta</span><b class="num">' + esc(c.numero) + '</b><button type="button" data-copiar="' + esc(c.numero) + '">Copiar</button></div>' +
-        '<div><span>Titular</span><b>' + esc(c.titular) + '</b></div>' + (c.identificacion ? '<div><span>Cédula</span><b class="num">' + esc(c.identificacion) + '</b></div>' : '') +
-        '<p>Envíe la foto del comprobante al local por WhatsApp si no la subió al pedir.</p></div>';
-    });
     var etqEnvio = esPaquete() ? 'Carrera' : 'Envío';
     if (comida > 0) {
       if (envio > 0) p += '<div class="precio"><span>' + (totalCerrado ? 'Envío incluido' : etqEnvio) + '</span><span>' + dinero(envio) + '</span></div>';
@@ -713,6 +748,22 @@
       p += '<div class="precio total"><span>💰 Total a pagar</span><b style="font-size:15px">lo confirma el motorizado</b></div>' +
         '<div style="font-size:12.5px;color:var(--gris);margin:-2px 0 6px">El motorizado le confirma el valor de la compra apenas la haga. ' +
         'Esta página se actualiza sola.</div>';
+    }
+    // Pago por transferencia en un local del sistema (30-nov-2026): «pague primero» + cuenta + subir la foto del comprobante aquí
+    // (pedidos de WhatsApp y de la página). La foto sube directo a Storage con URL firmada; el panel del local la ve al instante.
+    if (esSistema && /transf/i.test(String(pago || '')) && !/cancel|rechaz/i.test(String(pedido.estado_pedido || ''))) {
+      var yaComp = !!pedido.comprobante_url;
+      p += '<div class="cta-banco">' +
+        (yaComp ? '<div class="t ok">Comprobante recibido</div><p style="margin:0 0 6px">El local lo está revisando. Si se equivocó de foto, puede cambiarla.</p>'
+          : '<div class="t">Pague primero por transferencia</div><p style="margin:0 0 6px;color:#0F172A">Transfiera <b>' + dinero(total) + '</b> y suba aquí la foto del comprobante. El local prepara su pedido cuando lo vea.</p>') +
+        ctas.map(function (c) {
+          return '<div><span>Banco</span><b>' + esc(c.banco) + '</b></div>' + (c.tipo ? '<div><span>Tipo</span><b>' + esc(c.tipo) + '</b></div>' : '') +
+            '<div><span>Cuenta</span><b class="num">' + esc(c.numero) + '</b><button type="button" data-copiar="' + esc(c.numero) + '">Copiar</button></div>' +
+            '<div><span>Titular</span><b>' + esc(c.titular) + '</b></div>' + (c.identificacion ? '<div><span>Cédula</span><b class="num">' + esc(c.identificacion) + '</b></div>' : '');
+        }).join('') +
+        '<label class="subir-comp' + (yaComp ? ' ok' : '') + '"><input type="file" id="segComp" accept="image/*">' +
+        (COMP_EST.subiendo ? 'Subiendo su comprobante…' : yaComp ? 'Cambiar la foto del comprobante' : 'Subir foto del comprobante') + '</label>' +
+        (COMP_EST.err ? '<p style="color:#B91C1C;font-weight:700">' + esc(COMP_EST.err) + '</p>' : '') + '</div>';
     }
     $('precioBox').innerHTML = p;
   }
@@ -1109,7 +1160,7 @@
     if (demo) { cargarDemo(); return; }
     var filtro = token ? '&token_seguimiento=eq.' + encodeURIComponent(token) : (idParam ? '&id=eq.' + encodeURIComponent(idParam) : '');
     if (!filtro) { $('cargando').textContent = 'Enlace incompleto. Escríbanos por WhatsApp.'; return; }
-    sb('/' + TABLA + '?select=' + SEL + (esSistema ? ',metodo_pago' : '') + filtro + '&limit=1').then(function (rows) {
+    sb('/' + TABLA + '?select=' + SEL + (esSistema ? ',metodo_pago,comprobante_url' : '') + filtro + '&limit=1').then(function (rows) {
       if (!rows || !rows.length) { if (!pedido) noEncontrado(); return; }
       var p = rows[0];
       // acceso por id: exige los últimos 4 dígitos del teléfono del cliente
