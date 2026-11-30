@@ -28,6 +28,8 @@
 
   /* ---------- mapa (imagen estática: se ve siempre) ---------- */
   #mapa{height:36vh;min-height:170px;background:#E9E2D6;position:relative}
+  /* 30-nov: mientras se espera al mapa vivo, el cuadro ya tiene su tamaño final (no salta de 36vh a 52vh) */
+  #mapa.esperaVivo{height:52vh;min-height:300px}
   #mapa a{display:block;width:100%;height:100%}
   #mapa img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .4s}
   #mapa img.lista{opacity:1}
@@ -621,7 +623,10 @@
 
   // Cuentas para transferencias de los locales del sistema (son públicas: se le muestran al cliente que paga)
   var CUENTAS_LOCAL = {
-    '76be3a55-f8f9-5946-b90f-fb267382287a': [{ banco: 'Banco Pichincha', tipo: '', numero: '6323126200', titular: 'Byron Parra', identificacion: '0603452327' }]
+    '76be3a55-f8f9-5946-b90f-fb267382287a': [{ banco: 'Banco Pichincha', tipo: '', numero: '6323126200', titular: 'Byron Parra', identificacion: '0603452327' }],
+    // Bellavista Burguer (30-nov-2026): la misma cuenta para Sur y Norte
+    '458eb56c-137d-41c8-98c4-c6a2b5c6a129': [{ banco: 'Banco Pichincha', tipo: 'Ahorros', numero: '2211989937', titular: 'Trujillo Ruiz Sandro Paul', identificacion: '' }],
+    '3019550b-51cc-4e72-a243-690974b0b1bc': [{ banco: 'Banco Pichincha', tipo: 'Ahorros', numero: '2211989937', titular: 'Trujillo Ruiz Sandro Paul', identificacion: '' }]
   };
   var API_SIS = 'https://n8n.dewansas.com/webhook/sistema-pedido-web', COMP_EST = { subiendo: false, err: '' };
   function postSis(b) { return fetch(API_SIS, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }); }
@@ -857,13 +862,27 @@
     var img = $('mapaImg');
     if (img.getAttribute('data-u') === u) return;
     // Con el mapa vivo andando, la imagen de Google ya no se refresca (queda de respaldo)
-    if (mapaVivo && mapaVivo.listo && img.classList.contains('lista')) return;
+    if (mapaVivo && mapaVivo.listo && img.getAttribute('src')) return;   // 30-nov: la foto de respaldo ya no se muestra, pero tampoco se vuelve a pedir
     img.setAttribute('data-u', u);
     var pre = new Image();
-    pre.onload = function () { img.src = u; img.classList.add('lista'); };
+    // 30-nov-2026 (David: «sale el antiguo mapa y después carga el nuevo»): si el mapa vivo puede cargar, la foto
+    // fija NO se muestra de entrada; queda de respaldo y aparece solo si el vivo falla o no está listo en 6 s.
+    pre.onload = function () { img.src = u; respaldoImagen(); };
     pre.src = u;
     var punto = retiro ? (lr + ',' + gr) : ((lm && gm) ? (lm + ',' + gm) : ((le && ge) ? (le + ',' + ge) : (lr + ',' + gr)));
     $('mapaLink').href = 'https://maps.google.com/?q=' + punto;
+  }
+
+  var esperaRespaldo = null;
+  function respaldoImagen() {
+    var img = $('mapaImg'), cont = $('mapa');
+    if (cont.classList.contains('vivo')) return;                       // el vivo ya está: la foto no hace falta
+    if ((!window.DewanVivo && document.readyState === 'complete') || (mapaVivo && mapaVivo.fallo)) { cont.classList.remove('esperaVivo'); img.classList.add('lista'); return; }
+    cont.classList.add('esperaVivo');
+    if (esperaRespaldo) return;
+    esperaRespaldo = setTimeout(function () {
+      if (!cont.classList.contains('vivo')) { cont.classList.remove('esperaVivo'); img.classList.add('lista'); }
+    }, 6000);
   }
 
   // ---------- mapa VIVO (MapLibre) encima de la imagen ----------
@@ -873,8 +892,12 @@
     if (!window.DewanVivo || !$('mapaVivo')) return;
     if (!mapaVivo) {
       mapaVivo = DewanVivo.mapa($('mapaVivo'), {
-        onListo: function () { $('mapa').classList.add('vivo'); },
-        onError: function () { $('mapa').classList.remove('vivo'); }
+        onListo: function () { $('mapa').classList.add('vivo'); $('mapa').classList.remove('esperaVivo'); },
+        onError: function () {
+          $('mapa').classList.remove('vivo'); $('mapa').classList.remove('esperaVivo');
+          if (mapaVivo) mapaVivo.fallo = true;
+          if ($('mapaImg').getAttribute('src')) $('mapaImg').classList.add('lista');   // falló el vivo: la foto de respaldo
+        }
       });
       mapaVivo.onManual = function (m) { $('btnCentrar').classList.toggle('mostrar', !!m); };
       $('btnCentrar').onclick = function () { mapaVivo.centrar(); };
