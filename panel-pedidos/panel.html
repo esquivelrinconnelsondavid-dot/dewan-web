@@ -583,8 +583,17 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
     if (e === 'en_camino' || e === 'listo' || e === 'recogido') return 'listo';
     if (e === 'preparando' || row.restaurante_aceptado) return row.fecha_listo ? 'listo' : 'preparando';
     if (e === 'pendiente_pago' || e === 'por_pagar') return 'pago';
+    // 30-nov-2026 (David: «el pedido apareció en el panel sin esperar el comprobante»): transferencia SIN comprobante = esperando el
+    // pago (sin timbre). Cuando el cliente sube la foto pasa solo a «nuevo» y suena; «Ya vi el pago» lo activa a mano.
+    if (/transf/i.test(String(row.metodo_pago || '')) && !row.comprobante_url && !FORZAR_PAGO[String(row.id)]) return 'pago';
     return 'nuevo';
   }
+  var FORZAR_PAGO = (function () { try { return JSON.parse(localStorage.getItem('dw-forzar-pago') || '{}'); } catch (e) { return {}; } })();
+  window.forzarPago = function (id) {
+    FORZAR_PAGO[String(id)] = Date.now();
+    try { localStorage.setItem('dw-forzar-pago', JSON.stringify(FORZAR_PAGO)); } catch (e) { /* nada */ }
+    leer();
+  };
   function aRegistro(row) {
     var d = itemsDe(row), dom = esDom(row);
     var creado = msDe(row.fecha_creacion) || msDe(row.created_at), acept = msDe(row.restaurante_aceptado_at) || msDe(row.fecha_aceptado);
@@ -876,7 +885,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
   }
   function tagEstado(rec) {
     var e = rec.estado, dom = rec.pedido && rec.pedido.modo === 'delivery';
-    if (e === 'pago') return '<span class="tag pago">PAGANDO</span>';
+    if (e === 'pago') return '<span class="tag pago">ESPERA PAGO</span>';
     if (e === 'nuevo') return '<span class="tag nuevo">NUEVO</span>';
     if (e === 'preparando') return '<span class="tag prep">EN COCINA</span>';
     if (e === 'listo' && dom && rec.esperaMoto) return '<span class="tag listo">LISTO · VA LA MOTO</span>';
@@ -937,7 +946,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
       '<div class="g"><span>Total</span><span>' + plata(p.total) + '</span></div></div>';
     var acc = '', dis = OCUPADO ? ' disabled' : '';
     if (rec.estado === 'pago') {
-      acc = '<div class="espera"><span class="spin"></span>Su cliente está pagando con tarjeta. El pedido se activa apenas pague.</div>';
+      acc = /transf/i.test(String(p.pago || '')) ? '<div class="espera"><span class="spin"></span>Esperando que su cliente transfiera y suba la foto del comprobante. El pedido se activa solo (con timbre) cuando la suba.</div>' +
+        '<button class="bt sec" style="margin-top:10px" data-id="' + esc(String(x.row ? x.row.id : '')) + '" onclick="forzarPago(this.dataset.id)">Ya vi el pago en mi cuenta: activar el pedido</button>'
+        : '<div class="espera"><span class="spin"></span>Su cliente está pagando con tarjeta. El pedido se activa apenas pague.</div>';
     } else if (rec.estado === 'nuevo') {
       acc = '<p class="lab">Aceptar y prometer el tiempo:</p><div class="tiempos">' +
         [10, 15, 20, 30, 45].map(function (m) { return '<button class="bt marca" data-acc="aceptar" data-min="' + m + '"' + dis + '>' + m + ' min</button>'; }).join('') +
@@ -997,7 +1008,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
     if (SEL && !buscar(SEL)) SEL = '';
     if (!SEL) { var n = T.filter(function (x) { return x.rec.estado === 'nuevo'; })[0] || T[0]; SEL = n ? n.tok : ''; }
     var x = buscar(SEL);
-    var firma = [FILTRO, SEL, OCUPADO ? 1 : 0, RECHAZO[SEL] ? 1 : 0, JSON.stringify(CANCELAR[SEL] || ''), T.map(function (o) { return o.tok + o.rec.estado + (o.rec.min || '') + (o.rec.aceptado || '') + (o.rec.pedido.pagado ? 1 : 0) + (o.fac ? o.fac.estado + (o.fac.numero || '') : ''); }).join(','),
+    var firma = [FILTRO, SEL, OCUPADO ? 1 : 0, RECHAZO[SEL] ? 1 : 0, JSON.stringify(CANCELAR[SEL] || ''), T.map(function (o) { return o.tok + o.rec.estado + (o.rec.min || '') + (o.rec.aceptado || '') + (o.rec.pedido.pagado ? 1 : 0) + (o.fac ? o.fac.estado + (o.fac.numero || '') : '') + (o.rec.pedido.comprobante || ''); }).join(','),
       x ? (yaImpreso(x.tok, 'comanda') ? 1 : 0) + '' + (yaImpreso(x.tok, 'factura') ? 1 : 0) : ''].join('|');
     if (!forzar && firma === F_PED && !(x && x.llega)) return;
     F_PED = firma;
