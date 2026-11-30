@@ -121,6 +121,13 @@
   .precio{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:14px;color:var(--gris)}
   .precio.total{background:#FDE9E7;border:1px solid #F5CBC6;border-radius:14px;padding:12px 14px;margin:8px 0 6px;color:var(--tinta);font-weight:700}
   .precio.total b{color:var(--rojo);font-size:22px}
+  .cta-banco{background:#F0F7FF;border:1px solid #BFDBFE;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
+  .cta-banco .t{font-weight:800;color:#1D4ED8;margin-bottom:4px}
+  .cta-banco div{display:flex;gap:8px;align-items:center;padding:3px 0}
+  .cta-banco span{color:#64748B;min-width:62px}
+  .cta-banco b.num{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .cta-banco button{margin-left:auto;border:1px solid #1D4ED8;color:#1D4ED8;background:#fff;border-radius:8px;padding:4px 10px;font-weight:700;font-size:13px;cursor:pointer}
+  .cta-banco p{margin:6px 0 0;font-size:12.5px;color:#64748B}
   .pago{display:inline-block;background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;border-radius:999px;
     padding:4px 10px;font-size:12px;font-weight:700;margin:4px 0 8px}
 
@@ -608,6 +615,16 @@
     return { items: items, notas: notas, pago: pago };
   }
 
+  // Cuentas para transferencias de los locales del sistema (son públicas: se le muestran al cliente que paga)
+  var CUENTAS_LOCAL = {
+    '76be3a55-f8f9-5946-b90f-fb267382287a': [{ banco: 'Banco Pichincha', tipo: '', numero: '6323126200', titular: 'Byron Parra', identificacion: '0603452327' }]
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-copiar]'); if (!b) return;
+    var v = b.getAttribute('data-copiar');
+    var ok = function () { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Copiar'; }, 1600); };
+    try { navigator.clipboard.writeText(v).then(ok, ok); } catch (x) { ok(); }
+  });
   function pintarDetalle() {
     var d = parsearDetalle(pedido.detalle_pedido);
     var h = '<h4>' + (tipoCarrera() === 'encomienda' ? 'Su encomienda' : tipoCarrera() === 'compra' ? 'Su compra' : 'Su pedido') + '</h4>';
@@ -666,6 +683,15 @@
         (pedido.recibo_url ? ' <a href="' + esc(pedido.recibo_url) + '" target="_blank" rel="noopener" style="color:#92400E;font-weight:800">Ver foto 📎</a>' : '') +
         '</div>';
     }
+    // Pago por transferencia en un local del sistema: sus datos bancarios (30-nov-2026, El Rey del Ceviche)
+    var ctas = esSistema && /transf/i.test(String(pago || '')) ? (CUENTAS_LOCAL[pedido.restaurante_id] || []) : [];
+    ctas.forEach(function (c) {
+      p += '<div class="cta-banco"><div class="t">Datos para la transferencia</div>' +
+        '<div><span>Banco</span><b>' + esc(c.banco) + '</b></div>' + (c.tipo ? '<div><span>Tipo</span><b>' + esc(c.tipo) + '</b></div>' : '') +
+        '<div><span>Cuenta</span><b class="num">' + esc(c.numero) + '</b><button type="button" data-copiar="' + esc(c.numero) + '">Copiar</button></div>' +
+        '<div><span>Titular</span><b>' + esc(c.titular) + '</b></div>' + (c.identificacion ? '<div><span>Cédula</span><b class="num">' + esc(c.identificacion) + '</b></div>' : '') +
+        '<p>Envíe la foto del comprobante al local por WhatsApp si no la subió al pedir.</p></div>';
+    });
     var etqEnvio = esPaquete() ? 'Carrera' : 'Envío';
     if (comida > 0) {
       if (envio > 0) p += '<div class="precio"><span>' + (totalCerrado ? 'Envío incluido' : etqEnvio) + '</span><span>' + dinero(envio) + '</span></div>';
