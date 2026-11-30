@@ -649,9 +649,20 @@
       rd.readAsDataURL(file);
     });
   }
+  // 30-nov-2026 (David: «la subida de la foto falla, lo tuve que intentar 3 veces»): el <input> vivía DENTRO del detalle, que se
+  // repinta cada 10 s; si el cliente tardaba en elegir la foto en la galería, al volver el input ya era otro y la foto se perdía
+  // sin aviso (los intentos fallidos ni llegaban al servidor). Ahora el input es UNO solo, fijo en el <body>; el botón es su <label for>.
+  (function () {
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.id = 'segComp'; inp.accept = 'image/*';
+    inp.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0';
+    document.body.appendChild(inp);
+  })();
   document.addEventListener('change', function (e) {
     if (!e.target || e.target.id !== 'segComp' || COMP_EST.subiendo) return;
     var file = e.target.files && e.target.files[0], ruta = '';
+    if (!file) return;                       // canceló la galería
+    try { e.target.value = ''; } catch (x) {} // poder elegir la misma foto otra vez
     COMP_EST.subiendo = true; COMP_EST.err = ''; pintarDetalle();
     achicarComp(file).then(function (bl) {
       return postSis({ firmar_comprobante: true, token: token }).then(function (f) {
@@ -766,7 +777,7 @@
             '<div><span>Cuenta</span><b class="num">' + esc(c.numero) + '</b><button type="button" data-copiar="' + esc(c.numero) + '">Copiar</button></div>' +
             '<div><span>Titular</span><b>' + esc(c.titular) + '</b></div>' + (c.identificacion ? '<div><span>Cédula</span><b class="num">' + esc(c.identificacion) + '</b></div>' : '');
         }).join('') +
-        '<label class="subir-comp' + (yaComp ? ' ok' : '') + '"><input type="file" id="segComp" accept="image/*">' +
+        '<label class="subir-comp' + (yaComp ? ' ok' : '') + '" for="segComp">' +
         (COMP_EST.subiendo ? 'Subiendo su comprobante…' : yaComp ? 'Cambiar la foto del comprobante' : 'Subir foto del comprobante') + '</label>' +
         (COMP_EST.err ? '<p style="color:#B91C1C;font-weight:700">' + esc(COMP_EST.err) + '</p>' : '') + '</div>';
     }
