@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Rey del Ceviche · Pedidos a domicilio en Riobamba</title>
+<meta name="description" content="Ceviches, encebollados, arroces y asados de El Rey del Ceviche. Pida a domicilio en Riobamba o retire en el local, Av. 11 de Noviembre y José de la Cuadra.">
+<meta name="theme-color" content="#02569E">
+<meta property="og:title" content="El Rey del Ceviche · Haga su pedido aquí">
+<meta property="og:description" content="Ceviches, encebollados y mariscos a domicilio en Riobamba.">
+<meta property="og:image" content="https://dewansas.com/rey-del-ceviche/fotos/portada.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="fotos/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#FFFFFF;--soft:#F1F5F9;--ink:#0F2137;--muted:#5A6A7D;--line:#E2E8EF;--brand:#02569E;--brand-d:#014177;--acc:#F39A1E;--ok:#1E7A46;--bad:#B3261E}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#DDE4EC;font:15px/1.45 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input,textarea{font:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.stage{max-width:460px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 20px 60px rgba(15,33,55,.18);padding-bottom:96px;overflow:clip}
+@media (max-width:480px){.stage{box-shadow:none}}
+.top{display:flex;align-items:center;gap:12px;padding:16px 16px 10px}
+.top img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.top h1{margin:0;font-size:19px;line-height:1.15;font-weight:700}
+.top p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.rate{margin-left:auto;text-align:right;font-size:12px;color:var(--muted);line-height:1.2}
+.rate b{display:block;font-size:16px;color:var(--ink)}
+.closed{margin:0 16px 12px;padding:10px 12px;border-radius:12px;background:#FFF1DE;color:#7A4200;font-size:13.5px;font-weight:600}
+.modes{margin:4px 16px 14px;display:grid;grid-template-columns:1fr 1fr;background:var(--soft);padding:4px;border-radius:12px}
+.modes button,.modes span{padding:9px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted);text-align:center}
+.modes [aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,33,55,.14)}
+.modes small{display:block;font-weight:500;font-size:11.5px}
+.hero{margin:0 16px;border-radius:16px;overflow:hidden;position:relative;background:#000}
+.hero img{width:100%;aspect-ratio:16/10;object-fit:cover;opacity:.92}
+.hero>div{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;display:flex;align-items:flex-end;gap:12px}
+.hero em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#FFD39A}
+.hero h2{margin:2px 0 0;font-size:20px;line-height:1.15}
+.hero p{margin:2px 0 0;font-size:13px;opacity:.85}
+.hero button{margin-left:auto;flex:none;background:#fff;color:var(--ink);font-weight:700;padding:9px 14px;border-radius:999px;font-size:14px}
+.search{display:block;margin:14px 16px 0;position:relative}
+.search input{width:100%;padding:12px 14px 12px 40px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.chips{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:12px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;padding:8px 13px;border-radius:999px;border:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--muted);text-decoration:none;display:flex;gap:6px;align-items:baseline}
+.chips a small{font-size:11.5px;font-weight:600;opacity:.7}
+.chips a.on{background:var(--ink);border-color:var(--ink);color:#fff}
+section{padding:6px 16px 4px;scroll-margin-top:64px}
+section h2{font-size:21px;margin:16px 0 2px}
+section>p{margin:0 0 4px;font-size:13px;color:var(--muted)}
+.tabs section{display:none}
+.tabs section.on{display:block}
+.tabs.buscando section{display:block}
+.next{display:none;margin:18px 16px 0;width:calc(100% - 32px);padding:13px;border-radius:12px;border:1.5px solid var(--line);font-weight:600;color:var(--brand);text-align:center}
+.tabs .next{display:block}
+.tabs.buscando .next{display:none}
+.empty{margin:20px 16px;color:var(--muted);font-size:14px}
+.row{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.row:last-child{border-bottom:0}
+.row .tx{flex:1;min-width:0}
+.row h4{margin:0;font-size:15.5px;font-weight:600}
+.row .d{margin:3px 0 6px;font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .d:empty{margin:2px 0}
+.row .p{font-weight:700;font-variant-numeric:tabular-nums}
+.row .agot{display:none;font-size:12px;font-weight:700;color:var(--bad);margin-left:8px}
+.row.off{opacity:.55}.row.off .agot{display:inline}.row.off .plus{display:none}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:#FFF1DE;color:#8A4B00;margin-left:6px;vertical-align:1px}
+.ph{position:relative;flex:none;width:96px;height:96px}
+.ph img{width:96px;height:96px;border-radius:12px;object-fit:cover}
+.plus{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--brand);border:1.5px solid var(--line);display:grid;place-items:center;flex:none;box-shadow:0 2px 6px rgba(15,33,55,.12)}
+.ph .plus{position:absolute;right:-6px;bottom:-6px}
+.plus.done{background:var(--brand);color:#fff;border-color:var(--brand)}
+.nojs{display:none}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(460px,100%);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));z-index:20;background:linear-gradient(transparent,#fff 30%)}
+.bar button{width:100%;display:flex;align-items:center;gap:12px;background:var(--brand);color:#fff;padding:14px 16px;border-radius:14px;font-weight:700;font-size:16px;box-shadow:0 8px 20px rgba(2,86,158,.3)}
+.bar .n{background:rgba(255,255,255,.2);border-radius:8px;padding:2px 9px;font-variant-numeric:tabular-nums}
+.bar .t{margin-left:auto;font-variant-numeric:tabular-nums}
+.foot{padding:22px 16px 8px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:14px}
+.foot b{color:var(--ink)}
+.foot a{color:var(--brand);font-weight:600}
+/* hojas */
+.veil{position:fixed;inset:0;background:rgba(6,14,24,.55);z-index:80}
+.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(460px,100%);max-height:90vh;overflow:auto;z-index:90;background:#fff;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h3{margin:0 0 4px;font-size:20px;font-weight:700;text-wrap:balance}
+.sheet .sub{margin:0 0 14px;color:var(--muted);font-size:14px}
+.grip{width:40px;height:4px;border-radius:4px;background:#DCE3EB;margin:-6px auto 12px}
+.grp{margin:16px 0}
+.grp>p{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{padding:10px 13px;border-radius:10px;border:1.5px solid #DCE3EB;font-size:14px;font-weight:500}
+.opt[aria-pressed=true]{border-color:var(--brand);background:#EAF1F8;font-weight:700}
+.bigbtn{width:100%;padding:15px 18px;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center;margin-top:14px;text-decoration:none}
+.bigbtn:disabled{opacity:.45;cursor:not-allowed}
+.bigbtn.alt{background:#fff;color:var(--brand);border:1.5px solid var(--brand);justify-content:center}
+.line{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid #DCE3EB}
+.line small{color:var(--muted);grid-column:1}
+.qty{display:flex;align-items:center;gap:10px;grid-row:span 2;align-self:center}
+.qty button{width:32px;height:32px;border-radius:50%;border:1.5px solid #DCE3EB;font-weight:700;font-size:16px;line-height:1}
+.qty span{min-width:14px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#EAF1F8;padding:4px;border-radius:12px}
+.seg button{padding:11px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.fld{display:block;margin:10px 0}
+.fld span{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.fld input{width:100%;padding:12px;border-radius:10px;border:1.5px solid #DCE3EB;background:transparent;color:var(--ink)}
+.gps{display:flex;align-items:center;gap:12px;width:100%;padding:16px;border-radius:14px;border:2px dashed var(--brand);background:#F3F8FD;color:var(--brand);font-weight:700;font-size:16px;text-align:left}
+.gps svg{flex:none}
+.gps small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
+.gps.ok{border-style:solid;border-color:var(--ok);background:#EEF8F2;color:var(--ok)}
+.gps.busy{opacity:.75;cursor:progress}
+.gpsx{display:flex;gap:14px;margin:8px 2px 0;font-size:13px}
+.gpsx a,.gpsx button{color:var(--brand);font-weight:600;text-decoration:underline}
+.cta{margin:10px 0;padding:12px;border-radius:12px;background:var(--soft);font-size:13.5px}
+.cta b{display:block}
+.file{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:14px;border:2px dashed #9DB3C9;font-weight:700;color:var(--ink);cursor:pointer}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+.file img{width:52px;height:52px;border-radius:8px;object-fit:cover}
+.file.ok{border-style:solid;border-color:var(--ok);color:var(--ok)}
+.file small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+.err{color:var(--bad);font-size:13.5px;margin:8px 0 0;font-weight:600}
+.sum{margin-top:12px;font-variant-numeric:tabular-nums}
+.sum div{display:flex;justify-content:space-between;padding:3px 0;color:var(--muted)}
+.sum div.t{color:var(--ink);font-weight:700;font-size:17px;padding-top:8px}
+.note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.ok{text-align:center;padding:8px 0}
+.ok .code{display:inline-block;margin:6px 0 14px;padding:6px 12px;border-radius:8px;background:#EAF1F8;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums;font-size:18px}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:95;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:g .8s linear infinite;flex:none}
+@keyframes g{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<main class="stage" id="app">
+  <header class="top"><img src="fotos/logo.jpg" alt="Logo El Rey del Ceviche"><div><h1>El Rey del Ceviche</h1><p>Mariscos · Av. 11 de Noviembre, Riobamba</p></div><div class="rate"><b><svg width="13" height="13" viewBox="0 0 24 24" fill="#F39A1E" aria-hidden="true" style="vertical-align:-1px"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg> 4,4</b>34 opiniones</div></header>
+  <p class="closed" id="cerrado" hidden></p>
+  <div class="modes" id="modes"><span aria-pressed="true">A domicilio<small>Hasta la puerta de su casa</small></span><span aria-pressed="false">Retiro en el local<small>Sin costo de envío</small></span></div>
+  <div class="hero"><img src="fotos/conchas-2x1.jpg" alt="Conchas asadas 2x1 con patacones"><div><div><em>Promoción</em><h2>Conchas asadas 2x1</h2><p>Con salsa de la casa y patacones · $15,00</p></div><button type="button" data-add="f81014f6-ed7a-5106-995a-769e4785e632">Agregar</button></div></div>
+  <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar: ceviche, encebollado, arroz…" aria-label="Buscar en la carta"></label>
+  <nav class="chips" id="chips" aria-label="Secciones de la carta"><a href="#s-promociones" data-tab="promociones" class="on">Promociones<small>4</small></a><a href="#s-ceviches" data-tab="ceviches" class="">Ceviches<small>5</small></a><a href="#s-encebollados" data-tab="encebollados" class="">Encebollados<small>4</small></a><a href="#s-arroces" data-tab="arroces" class="">Arroces<small>4</small></a><a href="#s-asados" data-tab="asados" class="">Asados<small>4</small></a><a href="#s-platos-especiales" data-tab="platos-especiales" class="">Platos especiales<small>6</small></a><a href="#s-apanados" data-tab="apanados" class="">Apanados<small>3</small></a><a href="#s-guatas" data-tab="guatas" class="">Guatas<small>3</small></a><a href="#s-picaditas-y-porciones" data-tab="picaditas-y-porciones" class="">Picaditas y porciones<small>5</small></a><a href="#s-bebidas" data-tab="bebidas" class="">Bebidas<small>11</small></a><a href="#s-cervezas" data-tab="cervezas" class="">Cervezas<small>3</small></a></nav>
+  <div id="carta"><section id="s-promociones" data-sec="promociones"><h2>Promociones</h2><div class="row" data-row="83a74293-baeb-501b-813c-ff9c382f0f36"><div class="tx"><h4>Arma tu combo</h4><p class="d">Dos platos a elección. Incluye 2 limonadas.</p><span class="p" data-p="83a74293-baeb-501b-813c-ff9c382f0f36">$12,00</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="83a74293-baeb-501b-813c-ff9c382f0f36" aria-label="Agregar Arma tu combo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="f81014f6-ed7a-5106-995a-769e4785e632"><div class="tx"><h4>Conchas asadas 2x1</h4><p class="d">Conchas + salsa de la casa y patacones.</p><span class="p" data-p="f81014f6-ed7a-5106-995a-769e4785e632">$15,00</span><span class="agot">Agotado hoy</span></div><div class="ph"><img src="fotos/conchas-2x1.jpg" alt="Conchas asadas 2x1" loading="lazy"><button type="button" class="plus" data-add="f81014f6-ed7a-5106-995a-769e4785e632" aria-label="Agregar Conchas asadas 2x1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div><div class="row" data-row="1c016f3c-db96-5db9-8489-1fcf745752bc"><div class="tx"><h4>Combo chévere</h4><p class="d">Un plato de mar + un arroz o apanado.</p><span class="p" data-p="1c016f3c-db96-5db9-8489-1fcf745752bc">$7,99</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="1c016f3c-db96-5db9-8489-1fcf745752bc" aria-label="Agregar Combo chévere"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="115a272a-30bc-5589-b69e-d06e9a379024"><div class="tx"><h4>Combo oficina<span class="tag">Lun a mié</span></h4><p class="d">Guata + encebollado + arroz + bebida. De lunes a miércoles.</p><span class="p" data-p="115a272a-30bc-5589-b69e-d06e9a379024">$3,25</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="115a272a-30bc-5589-b69e-d06e9a379024" aria-label="Agregar Combo oficina"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></section><section id="s-ceviches" data-sec="ceviches"><h2>Ceviches</h2><div class="row" data-row="ed6517dd-1d08-5c7f-9886-70efd5a697b8"><div class="tx"><h4>Ceviche de camarón</h4><p class="d"></p><span class="p" data-p="ed6517dd-1d08-5c7f-9886-70efd5a697b8">$6,25</span><span class="agot">Agotado hoy</span></div><div class="ph"><img src="fotos/ceviche-camaron.jpg" alt="Ceviche de camarón" loading="lazy"><button type="button" class="plus" data-add="ed6517dd-1d08-5c7f-9886-70efd5a697b8" aria-label="Agregar Ceviche de camarón"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div><div class="row" data-row="4ef0f39b-27b0-52af-a38d-3eef5a7c06f9"><div class="tx"><h4>Ceviche de concha</h4><p class="d"></p><span class="p" data-p="4ef0f39b-27b0-52af-a38d-3eef5a7c06f9">$7,50</span><span class="agot">Agotado hoy</span></div><div class="ph"><img src="fotos/ceviche-concha.jpg" alt="Ceviche de concha" loading="lazy"><button type="button" class="plus" data-add="4ef0f39b-27b0-52af-a38d-3eef5a7c06f9" aria-label="Agregar Ceviche de concha"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div><div class="row" data-row="e70399aa-b62d-5c9e-854b-7fe5a3bf5ca3"><div class="tx"><h4>Ceviche de pescado</h4><p class="d"></p><span class="p" data-p="e70399aa-b62d-5c9e-854b-7fe5a3bf5ca3">$6,75</span><span class="agot">Agotado hoy</span></div><div class="ph"><img src="fotos/ceviche-pescado.jpg" alt="Ceviche de pescado" loading="lazy"><button type="button" class="plus" data-add="e70399aa-b62d-5c9e-854b-7fe5a3bf5ca3" aria-label="Agregar Ceviche de pescado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div><div class="row" data-row="96223d9a-1b3f-509d-8e4f-729267097d2c"><div class="tx"><h4>Ceviche Mix 2</h4><p class="d">Concha + camarón.</p><span class="p" data-p="96223d9a-1b3f-509d-8e4f-729267097d2c">$7,99</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="96223d9a-1b3f-509d-8e4f-729267097d2c" aria-label="Agregar Ceviche Mix 2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="60c92789-4f52-58fb-a50b-09454d185a57"><div class="tx"><h4>Ceviche de cangrejo</h4><p class="d"></p><span class="p" data-p="60c92789-4f52-58fb-a50b-09454d185a57">$9,99</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="60c92789-4f52-58fb-a50b-09454d185a57" aria-label="Agregar Ceviche de cangrejo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></section><section id="s-encebollados" data-sec="encebollados"><h2>Encebollados</h2><p>Todos con porción de canguil, chifles y tostado.</p><div class="row" data-row="7f8f9c3b-01b2-59f8-9670-e6037704944d"><div class="tx"><h4>Encebollado normal</h4><p class="d">Albacora + yuca. Con canguil, chifles y tostado.</p><span class="p" data-p="7f8f9c3b-01b2-59f8-9670-e6037704944d">$3,50</span><span class="agot">Agotado hoy</span></div><div class="ph"><img src="fotos/encebollado.jpg" alt="Encebollado normal" loading="lazy"><button type="button" class="plus" data-add="7f8f9c3b-01b2-59f8-9670-e6037704944d" aria-label="Agregar Encebollado normal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div><div class="row" data-row="4d5d63fe-73f6-5671-8efe-b7a68f12bebc"><div class="tx"><h4>Encebollado mixto</h4><p class="d">Albacora + camarón. Con canguil, chifles y tostado.</p><span class="p" data-p="4d5d63fe-73f6-5671-8efe-b7a68f12bebc">$6,99</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="4d5d63fe-73f6-5671-8efe-b7a68f12bebc" aria-label="Agregar Encebollado mixto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="8b018875-8918-5482-a1de-d1021b0d6a16"><div class="tx"><h4>Encebollado Rey</h4><p class="d">Albacora + camarones + almeja + calamar + pescado. Con canguil, chifles y tostado.</p><span class="p" data-p="8b018875-8918-5482-a1de-d1021b0d6a16">$7,75</span><span class="agot">Agotado hoy</span></div><div class="ph"><img src="fotos/encebollado-rey.jpg" alt="Encebollado Rey" loading="lazy"><button type="button" class="plus" data-add="8b018875-8918-5482-a1de-d1021b0d6a16" aria-label="Agregar Encebollado Rey"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div><div class="row" data-row="71c219ea-af0d-51b1-964c-4e3a6a50eaf5"><div class="tx"><h4>Súper encebollado Rey</h4><p class="d">Albacora + camarones + almeja + calamar + concha + pescado + carne de cangrejo. Con canguil, chifles y tostado.</p><span class="p" data-p="71c219ea-af0d-51b1-964c-4e3a6a50eaf5">$10,75</span><span class="agot">Agotado hoy</span></div><div class="ph"><img src="fotos/super-encebollado.jpg" alt="Súper encebollado Rey" loading="lazy"><button type="button" class="plus" data-add="71c219ea-af0d-51b1-964c-4e3a6a50eaf5" aria-label="Agregar Súper encebollado Rey"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div></section><section id="s-arroces" data-sec="arroces"><h2>Arroces</h2><div class="row" data-row="115f18d7-768d-5968-b237-47ccff0e84f0"><div class="tx"><h4>Arroz con camarón</h4><p class="d">Camarón + maduro.</p><span class="p" data-p="115f18d7-768d-5968-b237-47ccff0e84f0">$7,99</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="115f18d7-768d-5968-b237-47ccff0e84f0" aria-label="Agregar Arroz con camarón"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="a8268f3e-ce19-5031-83c2-442cb5914c04"><div class="tx"><h4>Arroz mixto</h4><p class="d">Calamar, camarón, pescado, mejillón y almeja.</p><span class="p" data-p="a8268f3e-ce19-5031-83c2-442cb5914c04">$8,99</span><span class="agot">Agotado hoy</span></div><div class="ph"><img src="fotos/arroz-mixto.jpg" alt="Arroz mixto" loading="lazy"><button type="button" class="plus" data-add="a8268f3e-ce19-5031-83c2-442cb5914c04" aria-label="Agregar Arroz mixto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div><div class="row" data-row="918cc470-f6f9-5e4a-ac75-4a55a4d7faa8"><div class="tx"><h4>Arroz con concha</h4><p class="d">Concha + maduro.</p><span class="p" data-p="918cc470-f6f9-5e4a-ac75-4a55a4d7faa8">$9,75</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="918cc470-f6f9-5e4a-ac75-4a55a4d7faa8" aria-label="Agregar Arroz con concha"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="d168c454-ba43-5710-bef4-ba0d3a80e6cc"><div class="tx"><h4>Arroz marinero</h4><p class="d">Concha + camarón + pescado + calamar + carne de cangrejo + maduro.</p><span class="p" data-p="d168c454-ba43-5710-bef4-ba0d3a80e6cc">$11,99</span><span class="agot">Agotado hoy</span></div><div class="ph"><img src="fotos/arroz-marinero.jpg" alt="Arroz marinero" loading="lazy"><button type="button" class="plus" data-add="d168c454-ba43-5710-bef4-ba0d3a80e6cc" aria-label="Agregar Arroz marinero"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div></section><section id="s-asados" data-sec="asados"><h2>Asados</h2><div class="row" data-row="a378fbed-ad36-5121-ac99-3d125c8dffa0"><div class="tx"><h4>Asado marinero</h4><p class="d">Conchas + camarón + pescado, porción de arroz y patacones.</p><span class="p" data-p="a378fbed-ad36-5121-ac99-3d125c8dffa0">$11,99</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="a378fbed-ad36-5121-ac99-3d125c8dffa0" aria-label="Agregar Asado marinero"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="1d3647df-3c6d-564d-90bd-b39842c03969"><div class="tx"><h4>Asado Rey</h4><p class="d">Conchas + camarón + porción de arroz + patacones.</p><span class="p" data-p="1d3647df-3c6d-564d-90bd-b39842c03969">$9,99</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="1d3647df-3c6d-564d-90bd-b39842c03969" aria-label="Agregar Asado Rey"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="9b39f571-8dcf-5526-9437-44e69d1a27ec"><div class="tx"><h4>Conchas asadas</h4><p class="d">Conchas + porción de arroz + patacones.</p><span class="p" data-p="9b39f571-8dcf-5526-9437-44e69d1a27ec">$9,99</span><span class="agot">Agotado hoy</span></div><div class="ph"><img src="fotos/conchas-asadas.jpg" alt="Conchas asadas" loading="lazy"><button type="button" class="plus" data-add="9b39f571-8dcf-5526-9437-44e69d1a27ec" aria-label="Agregar Conchas asadas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div><div class="row" data-row="dd892a0a-a3be-51e4-938c-ff4362284f8a"><div class="tx"><h4>Pincho de camarón</h4><p class="d">Camarones + patacones.</p><span class="p" data-p="dd892a0a-a3be-51e4-938c-ff4362284f8a">$4,75</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="dd892a0a-a3be-51e4-938c-ff4362284f8a" aria-label="Agregar Pincho de camarón"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></section><section id="s-platos-especiales" data-sec="platos-especiales"><h2>Platos especiales</h2><div class="row" data-row="4f986fc6-a0af-5c24-a841-37d4a2fd0d3f"><div class="tx"><h4>Encocado de camarón</h4><p class="d">Arroz + patacones.</p><span class="p" data-p="4f986fc6-a0af-5c24-a841-37d4a2fd0d3f">$8,99</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="4f986fc6-a0af-5c24-a841-37d4a2fd0d3f" aria-label="Agregar Encocado de camarón"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="f127c5c2-0c34-50b7-997d-ef8f1b9d1ed7"><div class="tx"><h4>Encocado de pescado</h4><p class="d">Arroz + patacones.</p><span class="p" data-p="f127c5c2-0c34-50b7-997d-ef8f1b9d1ed7">$7,99</span><span class="agot">Agotado hoy</span></div><div class="ph"><img src="fotos/encocado.jpg" alt="Encocado de pescado" loading="lazy"><button type="button" class="plus" data-add="f127c5c2-0c34-50b7-997d-ef8f1b9d1ed7" aria-label="Agregar Encocado de pescado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div><div class="row" data-row="80ff7450-ecd7-57f5-9ad3-fd4a9f47fc44"><div class="tx"><h4>Sango de camarón</h4><p class="d">Arroz + patacones.</p><span class="p" data-p="80ff7450-ecd7-57f5-9ad3-fd4a9f47fc44">$8,99</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="80ff7450-ecd7-57f5-9ad3-fd4a9f47fc44" aria-label="Agregar Sango de camarón"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="c07ad02b-63b2-5b82-9eb1-425b11957813"><div class="tx"><h4>Sango de pescado</h4><p class="d">Albacora + arroz + patacones.</p><span class="p" data-p="c07ad02b-63b2-5b82-9eb1-425b11957813">$7,75</span><span class="agot">Agotado hoy</span></div><div class="ph"><img src="fotos/sango-pescado.jpg" alt="Sango de pescado" loading="lazy"><button type="button" class="plus" data-add="c07ad02b-63b2-5b82-9eb1-425b11957813" aria-label="Agregar Sango de pescado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div><div class="row" data-row="5a1cf94d-fee7-534f-99ea-1824b9d6fb72"><div class="tx"><h4>Chicharrón de pescado</h4><p class="d">Pescado, papas y ensalada.</p><span class="p" data-p="5a1cf94d-fee7-534f-99ea-1824b9d6fb72">$7,99</span><span class="agot">Agotado hoy</span></div><div class="ph"><img src="fotos/chicharron-pescado.jpg" alt="Chicharrón de pescado" loading="lazy"><button type="button" class="plus" data-add="5a1cf94d-fee7-534f-99ea-1824b9d6fb72" aria-label="Agregar Chicharrón de pescado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div><div class="row" data-row="d902dd16-e20b-5a96-8ea5-4e1b84bf8882"><div class="tx"><h4>Rey Jr. niñ@s</h4><p class="d">Papas fritas + pollo o pescado + huevo Kinder y pulpín.</p><span class="p" data-p="d902dd16-e20b-5a96-8ea5-4e1b84bf8882">$5,00</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="d902dd16-e20b-5a96-8ea5-4e1b84bf8882" aria-label="Agregar Rey Jr. niñ@s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></section><section id="s-apanados" data-sec="apanados"><h2>Apanados</h2><div class="row" data-row="7ae8efbe-5aa7-5c9f-b859-2f7784f6f75e"><div class="tx"><h4>Filete de pescado</h4><p class="d">Asado o apanado. Porción de arroz, ensalada y maduro.</p><span class="p" data-p="7ae8efbe-5aa7-5c9f-b859-2f7784f6f75e">$6,99</span><span class="agot">Agotado hoy</span></div><div class="ph"><img src="fotos/filete-apanado.jpg" alt="Filete de pescado" loading="lazy"><button type="button" class="plus" data-add="7ae8efbe-5aa7-5c9f-b859-2f7784f6f75e" aria-label="Agregar Filete de pescado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div><div class="row" data-row="431f2cb5-00bb-5d9c-8a2c-612be1b9a098"><div class="tx"><h4>Camarón apanado</h4><p class="d">Porción de arroz, ensalada y maduro.</p><span class="p" data-p="431f2cb5-00bb-5d9c-8a2c-612be1b9a098">$7,75</span><span class="agot">Agotado hoy</span></div><div class="ph"><img src="fotos/camaron-apanado.jpg" alt="Camarón apanado" loading="lazy"><button type="button" class="plus" data-add="431f2cb5-00bb-5d9c-8a2c-612be1b9a098" aria-label="Agregar Camarón apanado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div><div class="row" data-row="614de002-d9ad-5489-bb96-be1ab529e2c8"><div class="tx"><h4>Pescado entero<span class="tag">Solo viernes</span></h4><p class="d">Ensalada, arroz y papas fritas. Solo los viernes.</p><span class="p" data-p="614de002-d9ad-5489-bb96-be1ab529e2c8">$6,50</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="614de002-d9ad-5489-bb96-be1ab529e2c8" aria-label="Agregar Pescado entero"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></section><section id="s-guatas" data-sec="guatas"><h2>Guatas</h2><div class="row" data-row="da86a586-d6c4-50b2-a3d5-0bca9a03ddc6"><div class="tx"><h4>Guata sola</h4><p class="d">Maduro + huevo.</p><span class="p" data-p="da86a586-d6c4-50b2-a3d5-0bca9a03ddc6">$3,50</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="da86a586-d6c4-50b2-a3d5-0bca9a03ddc6" aria-label="Agregar Guata sola"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="0d80fc16-b1bd-542d-8945-8737559f768b"><div class="tx"><h4>Bandera simple</h4><p class="d">Albacora + guatita + maduro.</p><span class="p" data-p="0d80fc16-b1bd-542d-8945-8737559f768b">$6,50</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="0d80fc16-b1bd-542d-8945-8737559f768b" aria-label="Agregar Bandera simple"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="9bb8eb42-8e2e-5740-b6e6-8aca0ea7296f"><div class="tx"><h4>Bandera del Rey</h4><p class="d">Albacora + guatita + ceviche de camarón + ceviche de concha + maduro.</p><span class="p" data-p="9bb8eb42-8e2e-5740-b6e6-8aca0ea7296f">$8,99</span><span class="agot">Agotado hoy</span></div><div class="ph"><img src="fotos/bandera-rey.jpg" alt="Bandera del Rey" loading="lazy"><button type="button" class="plus" data-add="9bb8eb42-8e2e-5740-b6e6-8aca0ea7296f" aria-label="Agregar Bandera del Rey"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div></section><section id="s-picaditas-y-porciones" data-sec="picaditas-y-porciones"><h2>Picaditas y porciones</h2><div class="row" data-row="4b97de91-7a9a-512a-a02c-5f35d6f3418e"><div class="tx"><h4>Picadita de camarón</h4><p class="d"></p><span class="p" data-p="4b97de91-7a9a-512a-a02c-5f35d6f3418e">$3,50</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="4b97de91-7a9a-512a-a02c-5f35d6f3418e" aria-label="Agregar Picadita de camarón"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="e64190e2-d084-5ffb-8457-8822201b6977"><div class="tx"><h4>Porción de papas</h4><p class="d"></p><span class="p" data-p="e64190e2-d084-5ffb-8457-8822201b6977">$1,25</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="e64190e2-d084-5ffb-8457-8822201b6977" aria-label="Agregar Porción de papas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="7543bbca-5dbb-5c04-b6a0-7f10f6f8ad78"><div class="tx"><h4>Porción de patacones</h4><p class="d"></p><span class="p" data-p="7543bbca-5dbb-5c04-b6a0-7f10f6f8ad78">$1,25</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="7543bbca-5dbb-5c04-b6a0-7f10f6f8ad78" aria-label="Agregar Porción de patacones"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="de5f720b-0e0d-5ef6-b5bf-920732891183"><div class="tx"><h4>Porción de arroz</h4><p class="d"></p><span class="p" data-p="de5f720b-0e0d-5ef6-b5bf-920732891183">$1,25</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="de5f720b-0e0d-5ef6-b5bf-920732891183" aria-label="Agregar Porción de arroz"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="72987b18-a086-5b6c-90a9-1026721f6c87"><div class="tx"><h4>Porción de maduro</h4><p class="d"></p><span class="p" data-p="72987b18-a086-5b6c-90a9-1026721f6c87">$1,25</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="72987b18-a086-5b6c-90a9-1026721f6c87" aria-label="Agregar Porción de maduro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></section><section id="s-bebidas" data-sec="bebidas"><h2>Bebidas</h2><div class="row" data-row="c1a73cf7-91c4-5c7c-abf7-b412fe4a2e2c"><div class="tx"><h4>Vaso de limonada</h4><p class="d"></p><span class="p" data-p="c1a73cf7-91c4-5c7c-abf7-b412fe4a2e2c">$1,25</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="c1a73cf7-91c4-5c7c-abf7-b412fe4a2e2c" aria-label="Agregar Vaso de limonada"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="8b7d1d6d-3600-5ae3-8e7a-52349c6d1f59"><div class="tx"><h4>Limonada rosada</h4><p class="d"></p><span class="p" data-p="8b7d1d6d-3600-5ae3-8e7a-52349c6d1f59">$1,75</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="8b7d1d6d-3600-5ae3-8e7a-52349c6d1f59" aria-label="Agregar Limonada rosada"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="01715a7d-a887-5488-812f-b700e1aa623e"><div class="tx"><h4>Jarra de limonada</h4><p class="d"></p><span class="p" data-p="01715a7d-a887-5488-812f-b700e1aa623e">$2,75</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="01715a7d-a887-5488-812f-b700e1aa623e" aria-label="Agregar Jarra de limonada"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="7f29e2f9-cb40-5734-b2e4-70f3468991d8"><div class="tx"><h4>Vaso de tamarindo</h4><p class="d"></p><span class="p" data-p="7f29e2f9-cb40-5734-b2e4-70f3468991d8">$1,50</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="7f29e2f9-cb40-5734-b2e4-70f3468991d8" aria-label="Agregar Vaso de tamarindo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="c8e306cc-2887-5fae-932c-72894a625e8a"><div class="tx"><h4>Vaso de coco</h4><p class="d"></p><span class="p" data-p="c8e306cc-2887-5fae-932c-72894a625e8a">$1,75</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="c8e306cc-2887-5fae-932c-72894a625e8a" aria-label="Agregar Vaso de coco"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="872735a6-1fe2-5d3d-9804-4bac4ec3a93a"><div class="tx"><h4>Té negro</h4><p class="d"></p><span class="p" data-p="872735a6-1fe2-5d3d-9804-4bac4ec3a93a">$1,25</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="872735a6-1fe2-5d3d-9804-4bac4ec3a93a" aria-label="Agregar Té negro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="73a0152a-e439-5abf-b4c0-ec72e81ea0fc"><div class="tx"><h4>Té negro 1 litro</h4><p class="d"></p><span class="p" data-p="73a0152a-e439-5abf-b4c0-ec72e81ea0fc">$1,75</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="73a0152a-e439-5abf-b4c0-ec72e81ea0fc" aria-label="Agregar Té negro 1 litro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="b503f89c-5bc1-545b-bac6-e470958bf662"><div class="tx"><h4>Gaseosa personal</h4><p class="d"></p><span class="p" data-p="b503f89c-5bc1-545b-bac6-e470958bf662">$0,75</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="b503f89c-5bc1-545b-bac6-e470958bf662" aria-label="Agregar Gaseosa personal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="b16714a7-ffe2-5670-a34b-9dd7321e2570"><div class="tx"><h4>Gaseosa 1 litro</h4><p class="d"></p><span class="p" data-p="b16714a7-ffe2-5670-a34b-9dd7321e2570">$1,75</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="b16714a7-ffe2-5670-a34b-9dd7321e2570" aria-label="Agregar Gaseosa 1 litro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="dad6fc35-ae99-50f3-9f94-373fd05c8fe4"><div class="tx"><h4>Agua sin gas</h4><p class="d"></p><span class="p" data-p="dad6fc35-ae99-50f3-9f94-373fd05c8fe4">$0,70</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="dad6fc35-ae99-50f3-9f94-373fd05c8fe4" aria-label="Agregar Agua sin gas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="bdc910f0-da76-536d-8bd6-86a6e228aa2d"><div class="tx"><h4>Agua mineral</h4><p class="d"></p><span class="p" data-p="bdc910f0-da76-536d-8bd6-86a6e228aa2d">$0,85</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="bdc910f0-da76-536d-8bd6-86a6e228aa2d" aria-label="Agregar Agua mineral"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></section><section id="s-cervezas" data-sec="cervezas"><h2>Cervezas</h2><div class="row" data-row="c281b404-0048-5ae3-a649-3b55ffdc1117"><div class="tx"><h4>Cerveza Club</h4><p class="d"></p><span class="p" data-p="c281b404-0048-5ae3-a649-3b55ffdc1117">$3,00</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="c281b404-0048-5ae3-a649-3b55ffdc1117" aria-label="Agregar Cerveza Club"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="0fe8ca25-4570-55a9-ad25-b72e85f9bf70"><div class="tx"><h4>Cerveza Pilsener</h4><p class="d"></p><span class="p" data-p="0fe8ca25-4570-55a9-ad25-b72e85f9bf70">$3,00</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="0fe8ca25-4570-55a9-ad25-b72e85f9bf70" aria-label="Agregar Cerveza Pilsener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="row" data-row="002f6ad3-ad41-50e6-bf62-7b91a2942752"><div class="tx"><h4>Cerveza Corona</h4><p class="d"></p><span class="p" data-p="002f6ad3-ad41-50e6-bf62-7b91a2942752">$3,00</span><span class="agot">Agotado hoy</span></div><button type="button" class="plus" data-add="002f6ad3-ad41-50e6-bf62-7b91a2942752" aria-label="Agregar Cerveza Corona"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></section></div>
+  <p class="empty" id="vacio" hidden>No encontramos ese plato. Pruebe con otra palabra.</p>
+  <button type="button" class="next" id="sig"></button>
+  <footer class="foot"><b>El Rey del Ceviche</b><br>Av. 11 de Noviembre y José de la Cuadra, Riobamba<br>A 50 m de la iglesia Sagrado Corazón de Jesús (ECU 911)<br>Pedidos: <a href="https://wa.me/593983465053">098 346 5053</a></footer>
+  <div class="bar" id="bar" hidden><button type="button" id="verPedido"><span class="n" id="barN">0</span>Ver mi pedido<span class="t" id="barT">$0,00</span></button></div>
+</main>
+<div id="layer"></div>
+<script>
+(function () {
+'use strict';
+var DATA = [{"id": "83a74293-baeb-501b-813c-ff9c382f0f36", "n": "Arma tu combo", "p": 12.0, "ok": true, "op": [{"t": "Platos del combo", "tipo": "multi", "min": 2, "max": 2, "o": [{"n": "Ceviche de concha", "x": 0.0}, {"n": "Ceviche de camarón", "x": 0.0}, {"n": "Camarón apanado", "x": 0.0}, {"n": "Arroz mixto", "x": 0.0}, {"n": "Arroz con camarón", "x": 0.0}]}]}, {"id": "f81014f6-ed7a-5106-995a-769e4785e632", "n": "Conchas asadas 2x1", "p": 15.0, "ok": true, "op": []}, {"id": "1c016f3c-db96-5db9-8489-1fcf745752bc", "n": "Combo chévere", "p": 7.99, "ok": true, "op": [{"t": "Plato de mar", "tipo": "unica", "min": 1, "max": 1, "o": [{"n": "Encebollado", "x": 0.0}, {"n": "Ceviche de camarón", "x": 0.0}, {"n": "Ceviche de concha", "x": 0.0}]}, {"t": "Acompañante", "tipo": "unica", "min": 1, "max": 1, "o": [{"n": "Arroz mixto", "x": 0.0}, {"n": "Arroz con camarón", "x": 0.0}, {"n": "Camarón apanado", "x": 0.0}]}]}, {"id": "115a272a-30bc-5589-b69e-d06e9a379024", "n": "Combo oficina", "p": 3.25, "ok": true, "op": []}, {"id": "ed6517dd-1d08-5c7f-9886-70efd5a697b8", "n": "Ceviche de camarón", "p": 6.25, "ok": true, "op": []}, {"id": "4ef0f39b-27b0-52af-a38d-3eef5a7c06f9", "n": "Ceviche de concha", "p": 7.5, "ok": true, "op": []}, {"id": "e70399aa-b62d-5c9e-854b-7fe5a3bf5ca3", "n": "Ceviche de pescado", "p": 6.75, "ok": true, "op": []}, {"id": "96223d9a-1b3f-509d-8e4f-729267097d2c", "n": "Ceviche Mix 2", "p": 7.99, "ok": true, "op": []}, {"id": "60c92789-4f52-58fb-a50b-09454d185a57", "n": "Ceviche de cangrejo", "p": 9.99, "ok": true, "op": []}, {"id": "7f8f9c3b-01b2-59f8-9670-e6037704944d", "n": "Encebollado normal", "p": 3.5, "ok": true, "op": []}, {"id": "4d5d63fe-73f6-5671-8efe-b7a68f12bebc", "n": "Encebollado mixto", "p": 6.99, "ok": true, "op": []}, {"id": "8b018875-8918-5482-a1de-d1021b0d6a16", "n": "Encebollado Rey", "p": 7.75, "ok": true, "op": []}, {"id": "71c219ea-af0d-51b1-964c-4e3a6a50eaf5", "n": "Súper encebollado Rey", "p": 10.75, "ok": true, "op": []}, {"id": "115f18d7-768d-5968-b237-47ccff0e84f0", "n": "Arroz con camarón", "p": 7.99, "ok": true, "op": []}, {"id": "a8268f3e-ce19-5031-83c2-442cb5914c04", "n": "Arroz mixto", "p": 8.99, "ok": true, "op": []}, {"id": "918cc470-f6f9-5e4a-ac75-4a55a4d7faa8", "n": "Arroz con concha", "p": 9.75, "ok": true, "op": []}, {"id": "d168c454-ba43-5710-bef4-ba0d3a80e6cc", "n": "Arroz marinero", "p": 11.99, "ok": true, "op": []}, {"id": "a378fbed-ad36-5121-ac99-3d125c8dffa0", "n": "Asado marinero", "p": 11.99, "ok": true, "op": []}, {"id": "1d3647df-3c6d-564d-90bd-b39842c03969", "n": "Asado Rey", "p": 9.99, "ok": true, "op": []}, {"id": "9b39f571-8dcf-5526-9437-44e69d1a27ec", "n": "Conchas asadas", "p": 9.99, "ok": true, "op": []}, {"id": "dd892a0a-a3be-51e4-938c-ff4362284f8a", "n": "Pincho de camarón", "p": 4.75, "ok": true, "op": []}, {"id": "4f986fc6-a0af-5c24-a841-37d4a2fd0d3f", "n": "Encocado de camarón", "p": 8.99, "ok": true, "op": []}, {"id": "f127c5c2-0c34-50b7-997d-ef8f1b9d1ed7", "n": "Encocado de pescado", "p": 7.99, "ok": true, "op": []}, {"id": "80ff7450-ecd7-57f5-9ad3-fd4a9f47fc44", "n": "Sango de camarón", "p": 8.99, "ok": true, "op": []}, {"id": "c07ad02b-63b2-5b82-9eb1-425b11957813", "n": "Sango de pescado", "p": 7.75, "ok": true, "op": []}, {"id": "5a1cf94d-fee7-534f-99ea-1824b9d6fb72", "n": "Chicharrón de pescado", "p": 7.99, "ok": true, "op": []}, {"id": "d902dd16-e20b-5a96-8ea5-4e1b84bf8882", "n": "Rey Jr. niñ@s", "p": 5.0, "ok": true, "op": [{"t": "Pollo o pescado", "tipo": "unica", "min": 1, "max": 1, "o": [{"n": "Pollo", "x": 0.0}, {"n": "Pescado", "x": 0.0}]}]}, {"id": "7ae8efbe-5aa7-5c9f-b859-2f7784f6f75e", "n": "Filete de pescado", "p": 6.99, "ok": true, "op": [{"t": "Preparación", "tipo": "unica", "min": 1, "max": 1, "o": [{"n": "Apanado", "x": 0.0}, {"n": "Asado", "x": 0.0}]}]}, {"id": "431f2cb5-00bb-5d9c-8a2c-612be1b9a098", "n": "Camarón apanado", "p": 7.75, "ok": true, "op": []}, {"id": "614de002-d9ad-5489-bb96-be1ab529e2c8", "n": "Pescado entero", "p": 6.5, "ok": true, "op": []}, {"id": "da86a586-d6c4-50b2-a3d5-0bca9a03ddc6", "n": "Guata sola", "p": 3.5, "ok": true, "op": []}, {"id": "0d80fc16-b1bd-542d-8945-8737559f768b", "n": "Bandera simple", "p": 6.5, "ok": true, "op": []}, {"id": "9bb8eb42-8e2e-5740-b6e6-8aca0ea7296f", "n": "Bandera del Rey", "p": 8.99, "ok": true, "op": []}, {"id": "4b97de91-7a9a-512a-a02c-5f35d6f3418e", "n": "Picadita de camarón", "p": 3.5, "ok": true, "op": []}, {"id": "e64190e2-d084-5ffb-8457-8822201b6977", "n": "Porción de papas", "p": 1.25, "ok": true, "op": []}, {"id": "7543bbca-5dbb-5c04-b6a0-7f10f6f8ad78", "n": "Porción de patacones", "p": 1.25, "ok": true, "op": []}, {"id": "de5f720b-0e0d-5ef6-b5bf-920732891183", "n": "Porción de arroz", "p": 1.25, "ok": true, "op": []}, {"id": "72987b18-a086-5b6c-90a9-1026721f6c87", "n": "Porción de maduro", "p": 1.25, "ok": true, "op": []}, {"id": "c1a73cf7-91c4-5c7c-abf7-b412fe4a2e2c", "n": "Vaso de limonada", "p": 1.25, "ok": true, "op": []}, {"id": "8b7d1d6d-3600-5ae3-8e7a-52349c6d1f59", "n": "Limonada rosada", "p": 1.75, "ok": true, "op": []}, {"id": "01715a7d-a887-5488-812f-b700e1aa623e", "n": "Jarra de limonada", "p": 2.75, "ok": true, "op": []}, {"id": "7f29e2f9-cb40-5734-b2e4-70f3468991d8", "n": "Vaso de tamarindo", "p": 1.5, "ok": true, "op": []}, {"id": "c8e306cc-2887-5fae-932c-72894a625e8a", "n": "Vaso de coco", "p": 1.75, "ok": true, "op": []}, {"id": "872735a6-1fe2-5d3d-9804-4bac4ec3a93a", "n": "Té negro", "p": 1.25, "ok": true, "op": []}, {"id": "73a0152a-e439-5abf-b4c0-ec72e81ea0fc", "n": "Té negro 1 litro", "p": 1.75, "ok": true, "op": []}, {"id": "b503f89c-5bc1-545b-bac6-e470958bf662", "n": "Gaseosa personal", "p": 0.75, "ok": true, "op": []}, {"id": "b16714a7-ffe2-5670-a34b-9dd7321e2570", "n": "Gaseosa 1 litro", "p": 1.75, "ok": true, "op": []}, {"id": "dad6fc35-ae99-50f3-9f94-373fd05c8fe4", "n": "Agua sin gas", "p": 0.7, "ok": true, "op": []}, {"id": "bdc910f0-da76-536d-8bd6-86a6e228aa2d", "n": "Agua mineral", "p": 0.85, "ok": true, "op": []}, {"id": "c281b404-0048-5ae3-a649-3b55ffdc1117", "n": "Cerveza Club", "p": 3.0, "ok": true, "op": []}, {"id": "0fe8ca25-4570-55a9-ad25-b72e85f9bf70", "n": "Cerveza Pilsener", "p": 3.0, "ok": true, "op": []}, {"id": "002f6ad3-ad41-50e6-bf62-7b91a2942752", "n": "Cerveza Corona", "p": 3.0, "ok": true, "op": []}];
+var CFG = {"rid": "76be3a55-f8f9-5946-b90f-fb267382287a", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmcGR0am1tcmhoZnV4YXl2cHp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMwNzE1NDksImV4cCI6MjA4ODY0NzU0OX0.Iyeogfs5AIiVrM5agXuMZsgFrud460OYvn0zkYgJH0s", "sb": "https://wfpdtjmmrhhfuxayvpzu.supabase.co/rest/v1", "api": "https://n8n.dewansas.com/webhook/sistema-pedido-web", "wa": "593983465053", "nombre": "El Rey del Ceviche", "horario": {"abre": "08:00", "dias": [0, 1, 2, 3, 4, 5, 6], "cierra": "16:00"}, "cuentas": []};
+var byId = {}; DATA.forEach(function (i) { byId[i.id] = i; });
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var money = function (n) { return '$' + Number(n || 0).toFixed(2).replace('.', ','); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+var nrm = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+var guardar = function (k, v) { try { localStorage.setItem('rey-' + k, JSON.stringify(v)); } catch (e) {} };
+var leer = function (k) { try { return JSON.parse(localStorage.getItem('rey-' + k)); } catch (e) { return null; } };
+var PRUEBA = /[?&]prueba=1/.test(location.search);
+var PIN = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+var CHECK = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>';
+var CAM = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>';
+
+/* ---------- carta por secciones (pestañas) ---------- */
+var carta = $('#carta'), chips = $('#chips'), secs = $$('#carta section');
+carta.classList.add('tabs');
+var actual = secs.length ? secs[0].dataset.sec : '';
+function verSec(id, subir) {
+  actual = id;
+  secs.forEach(function (s) { s.classList.toggle('on', s.dataset.sec === id); });
+  $$('a', chips).forEach(function (a) { a.classList.toggle('on', a.dataset.tab === id); });
+  var on = $('a.on', chips); if (on) chips.scrollTo({ left: on.offsetLeft - 16, behavior: 'smooth' });
+  var k = secs.findIndex(function (s) { return s.dataset.sec === id; }), nx = secs[k + 1];
+  var sig = $('#sig'); sig.hidden = !nx; if (nx) { sig.textContent = 'Ver ' + $('h2', nx).textContent + ' →'; sig.dataset.go = nx.dataset.sec; }
+  var y = carta.getBoundingClientRect().top + window.scrollY - chips.offsetHeight;
+  if (subir === 2 || (subir && window.scrollY > y)) window.scrollTo({ top: y, behavior: 'smooth' });
+}
+chips.addEventListener('click', function (e) { var a = e.target.closest('a[data-tab]'); if (!a) return; e.preventDefault(); $('#q').value = ''; buscar(''); verSec(a.dataset.tab, true); });
+$('#sig').addEventListener('click', function () { verSec(this.dataset.go, 2); });
+verSec(actual);
+function buscar(v) {
+  var w = nrm(v.trim());
+  carta.classList.toggle('buscando', !!w);
+  var hay = false;
+  $$('.row', carta).forEach(function (r) { var m = !w || nrm(r.textContent).indexOf(w) !== -1; r.hidden = !m; if (m && w) hay = true; });
+  secs.forEach(function (s) { s.hidden = !!w && !$('.row:not([hidden])', s); });
+  $('#vacio').hidden = !w || hay;
+}
+$('#q').addEventListener('input', function () { buscar(this.value); });
+
+/* ---------- horario ---------- */
+function abierto() {
+  var h = CFG.horario; if (!h || !h.abre) return true;
+  try {
+    var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Guayaquil', hour: '2-digit', minute: '2-digit', weekday: 'short', hour12: false }).formatToParts(new Date());
+    var g = function (t) { return (p.find(function (x) { return x.type === t; }) || {}).value; };
+    var m = (parseInt(g('hour'), 10) % 24) * 60 + parseInt(g('minute'), 10);
+    var dia = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(g('weekday'));
+    var mm = function (t) { var x = String(t).split(':'); return parseInt(x[0], 10) * 60 + (parseInt(x[1], 10) || 0); };
+    var a = mm(h.abre), c = mm(h.cierra);
+    return (!Array.isArray(h.dias) || h.dias.indexOf(dia) !== -1) && (c > a ? m >= a && m < c : m >= a || m < c);
+  } catch (e) { return true; }
+}
+if (!abierto() && !PRUEBA) { var ce = $('#cerrado'); ce.hidden = false; ce.textContent = 'Ahora estamos cerrados. Atendemos de ' + CFG.horario.abre + ' a ' + CFG.horario.cierra + '. Puede ver la carta.'; }
+
+/* ---------- precios y agotados al día (de la base; si falla, queda lo escrito) ---------- */
+fetch(CFG.sb + '/menu_items?select=id,precio,disponible&restaurante_id=eq.' + CFG.rid, { headers: { apikey: CFG.anon, Authorization: 'Bearer ' + CFG.anon } })
+  .then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+    (rows || []).forEach(function (r) {
+      var it = byId[r.id]; if (!it) return;
+      it.p = Number(r.precio); it.ok = r.disponible !== false;
+      var row = $('[data-row="' + r.id + '"]'); if (row) row.classList.toggle('off', !it.ok);
+      var p = $('[data-p="' + r.id + '"]'); if (p) p.textContent = money(it.p);
+    });
+    cart = cart.filter(function (x) { return byId[x.id] && byId[x.id].ok; }); paintCart();
+  }).catch(function () {});
+
+/* ---------- pedido ---------- */
+var cart = [], modo = 'dom';
+var form = leer('cliente') || { nombre: '', cel: '' };
+form.ref = ''; form.pago = 'Efectivo'; form.comp = null; form.compPrev = null;
+var loc = { estado: 'nada' };
+var pre = function (it, opts) { return it.p + (opts || []).reduce(function (s, o) { return s + (o.x || 0); }, 0); };
+function addItem(it, opts) {
+  opts = opts || [];
+  var key = it.id + '|' + opts.map(function (o) { return o.n; }).join('|');
+  var f = cart.find(function (x) { return x.key === key; });
+  if (f) f.q++; else cart.push({ key: key, id: it.id, n: it.n, opts: opts, q: 1 });
+  paintCart(); toast(it.n + ' · agregado');
+}
+var count = function () { return cart.reduce(function (a, x) { return a + x.q; }, 0); };
+var subtotal = function () { return cart.reduce(function (a, x) { return a + pre(byId[x.id], x.opts) * x.q; }, 0); };
+function paintCart() {
+  var n = count();
+  $('#bar').hidden = n === 0; $('#barN').textContent = n; $('#barT').textContent = money(subtotal());
+  $$('[data-add]').forEach(function (el) { el.classList.toggle('done', cart.some(function (x) { return x.id === el.dataset.add; })); });
+}
+var tt;
+function toast(msg) {
+  var el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = msg; el.hidden = false; clearTimeout(tt); tt = setTimeout(function () { el.hidden = true; }, 1600);
+}
+var layer = $('#layer');
+function sheet(html) {
+  var sc = layer.querySelector('.sheet'), top = sc ? sc.scrollTop : 0;
+  layer.innerHTML = '<div class="veil" data-close></div><div class="sheet" role="dialog" aria-modal="true"><div class="grip"></div>' + html + '</div>';
+  if (sc) layer.querySelector('.sheet').scrollTop = top;
+}
+function closeSheet() { layer.innerHTML = ''; }
+
+function openOptions(it) {
+  // multi con mínimo = máximo (Arma tu combo: «Elija 2 platos», se puede repetir) = N casillas de una opción cada una
+  var pasos = [];
+  it.op.forEach(function (g) {
+    if (g.tipo === 'multi' && g.min === g.max && g.max > 1) for (var k = 0; k < g.max; k++) pasos.push({ t: g.t.replace(/^Platos del combo$/, 'Plato') + ' ' + (k + 1), o: g.o });
+    else pasos.push({ t: g.t, o: g.o });
+  });
+  var sel = pasos.map(function () { return null; });
+  var draw = function () {
+    var listo = sel.indexOf(null) === -1;
+    var extra = sel.reduce(function (s, o) { return s + (o ? o.x || 0 : 0); }, 0);
+    sheet('<h3>' + esc(it.n) + '</h3><p class="sub">' + esc(($('[data-row="' + it.id + '"] .d') || {}).textContent || '') + '</p>' +
+      pasos.map(function (g, gi) {
+        return '<div class="grp"><p>' + esc(g.t) + '</p><div class="opts">' + g.o.map(function (o, oi) {
+          return '<button type="button" class="opt" data-g="' + gi + '" data-o="' + oi + '" aria-pressed="' + (sel[gi] === o) + '">' + esc(o.n) + (o.x ? ' (+' + money(o.x) + ')' : '') + '</button>';
+        }).join('') + '</div></div>';
+      }).join('') +
+      '<button type="button" class="bigbtn" id="optAdd"' + (listo ? '' : ' disabled') + '><span>' + (listo ? 'Agregar' : 'Elija una opción en cada parte') + '</span><span>' + money(it.p + extra) + '</span></button>');
+    $$('.opt', layer).forEach(function (b) { b.onclick = function () { sel[+b.dataset.g] = pasos[+b.dataset.g].o[+b.dataset.o]; draw(); }; });
+    $('#optAdd', layer).onclick = function () { if (sel.indexOf(null) !== -1) return; closeSheet(); addItem(it, sel.slice()); };
+  };
+  draw();
+}
+
+/* ---------- ubicación: UN toque ---------- */
+function tomarUbicacion(redibujar) {
+  if (!('geolocation' in navigator)) { loc = { estado: 'error', msg: 'Su celular no permite compartir la ubicación desde aquí.' }; return redibujar(); }
+  loc = { estado: 'buscando' }; redibujar();
+  var mejor = null, listo = false;
+  var fin = function () {
+    if (listo) return; listo = true; navigator.geolocation.clearWatch(w); clearTimeout(t1);
+    if (!mejor) { loc = { estado: 'error', msg: 'No pudimos ubicarlo. Revise que la ubicación (GPS) del celular esté encendida y toque otra vez.' }; return redibujar(); }
+    loc = { estado: 'cotizando', lat: mejor.latitude, lng: mejor.longitude, acc: mejor.accuracy }; redibujar();
+    fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cotizar: true, restaurante_id: CFG.rid, coords: { lat: loc.lat, lng: loc.lng } }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (r && r.ok) { loc.estado = 'lista'; loc.envio = r.envio; loc.km = r.km; }
+        else if (r && r.motivo === 'lejos') { loc = { estado: 'error', msg: 'Su ubicación está fuera de nuestra zona de entrega en Riobamba. Puede elegir «Retiro en el local».' }; }
+        else { loc.estado = 'lista'; loc.envio = null; }
+        redibujar();
+      }).catch(function () { loc.estado = 'lista'; loc.envio = null; redibujar(); });
+  };
+  var w = navigator.geolocation.watchPosition(function (p) {
+    if (!mejor || p.coords.accuracy < mejor.accuracy) mejor = p.coords;
+    if (mejor.accuracy <= 40) fin();
+  }, function (err) {
+    if (mejor) return fin();
+    listo = true; navigator.geolocation.clearWatch(w); clearTimeout(t1);
+    loc = { estado: 'error', msg: err && err.code === 1
+      ? 'El celular no dio permiso. Toque el candado de arriba (junto a la dirección de la página) › Permisos › Ubicación › Permitir, y toque otra vez.'
+      : 'No pudimos ubicarlo. Revise que el GPS esté encendido y toque otra vez.' };
+    redibujar();
+  }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  var t1 = setTimeout(fin, 9000);
+}
+function bloqueUbicacion() {
+  var s = loc.estado;
+  if (s === 'buscando' || s === 'cotizando') return '<button type="button" class="gps busy" disabled><span class="spin"></span><span>' + (s === 'buscando' ? 'Buscando su ubicación…' : 'Calculando el envío…') + '<small>Un momento</small></span></button>';
+  if (s === 'lista') return '<button type="button" class="gps ok" id="gps">' + CHECK + '<span>Ubicación lista' + (loc.km ? ' · a ' + String(loc.km).replace('.', ',') + ' km' : '') +
+      '<small>' + (loc.acc > 150 ? 'Ubicación aproximada: si no es su casa, toque otra vez' : 'El motorizado llega a este punto') + '</small></span></button>' +
+    '<div class="gpsx"><a href="https://maps.google.com/?q=' + loc.lat + ',' + loc.lng + '" target="_blank" rel="noopener">Ver en el mapa</a><button type="button" id="gps2">Volver a tomar</button></div>';
+  return '<button type="button" class="gps" id="gps">' + PIN + '<span>Toque aquí para usar su ubicación<small>Calculamos el envío al instante. No tiene que escribir la dirección.</small></span></button>' +
+    (s === 'error' ? '<p class="err">' + esc(loc.msg) + '</p>' : '');
+}
+
+/* ---------- comprobante: foto achicada a JPEG antes de subir ---------- */
+function leerComprobante(file, listo) {
+  if (!file || !/^image\//.test(file.type)) return listo('Elija una foto (captura o imagen) del comprobante.');
+  var rd = new FileReader();
+  rd.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var max = 1600, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(img, 0, 0, c.width, c.height);
+      var q = .82, url = c.toDataURL('image/jpeg', q);
+      while (url.length > 2.6e6 && q > .4) { q -= .12; url = c.toDataURL('image/jpeg', q); }
+      form.comp = url; form.compPrev = c.toDataURL('image/jpeg', .5); listo(null);
+    };
+    img.onerror = function () { listo('No pudimos abrir esa imagen. Pruebe con una captura de pantalla del comprobante.'); };
+    img.src = rd.result;
+  };
+  rd.onerror = function () { listo('No pudimos leer la foto. Intente otra vez.'); };
+  rd.readAsDataURL(file);
+}
+function cuentasHtml() {
+  var cs = CFG.cuentas || [];
+  if (!cs.length) return '<div class="cta">Transfiera el total y suba aquí la foto del comprobante.<br>¿No tiene los datos de la cuenta? Escríbanos al <a href="https://wa.me/' + CFG.wa + '?text=' + encodeURIComponent('Hola, ¿me pasan los datos de la cuenta para transferir mi pedido?') + '" target="_blank" rel="noopener">098 346 5053</a>.</div>';
+  return '<div class="cta">' + cs.map(function (c) {
+    return '<b>' + esc(c.banco || '') + ' · ' + esc(c.tipo || '') + '</b>' + esc(c.numero || '') + (c.titular ? '<br>' + esc(c.titular) : '') + (c.identificacion ? ' · ' + esc(c.identificacion) : '');
+  }).join('<br><br>') + '</div>';
+}
+
+var enviando = false;
+function openCart(err) {
+  if (!cart.length) return;
+  var dom = modo === 'dom', sub = subtotal();
+  var envio = dom && loc.estado === 'lista' && loc.envio != null ? Number(loc.envio) : 0;
+  var transf = form.pago === 'Transferencia';
+  sheet(
+    '<h3>Su pedido</h3><p class="sub">El Rey del Ceviche · Av. 11 de Noviembre y José de la Cuadra</p>' +
+    cart.map(function (x, i) {
+      return '<div class="line"><b>' + esc(x.n) + '</b><div class="qty"><button type="button" data-q="' + i + '" data-d="-1" aria-label="Quitar uno">−</button><span>' + x.q + '</span><button type="button" data-q="' + i + '" data-d="1" aria-label="Agregar uno">+</button></div><small>' +
+        (x.opts.length ? esc(x.opts.map(function (o) { return o.n; }).join(' · ')) + ' · ' : '') + money(pre(byId[x.id], x.opts) * x.q) + '</small></div>';
+    }).join('') +
+    '<div class="grp"><p>¿Cómo lo recibe?</p><div class="seg"><button type="button" data-modo="dom" aria-pressed="' + dom + '">A domicilio</button><button type="button" data-modo="ret" aria-pressed="' + !dom + '">Retiro en el local</button></div></div>' +
+    (dom ? '<div class="grp"><p>¿Dónde se lo llevamos?</p>' + bloqueUbicacion() +
+        (loc.estado === 'lista' ? '<label class="fld"><span>Referencia para el motorizado (opcional)</span><input id="fRef" placeholder="Ej.: casa blanca de 2 pisos, portón negro" value="' + esc(form.ref) + '"></label>' : '') + '</div>'
+      : '<p class="note">Retira en Av. 11 de Noviembre y José de la Cuadra, a 50 m de la iglesia Sagrado Corazón de Jesús (ECU 911).</p>') +
+    '<label class="fld"><span>Su nombre</span><input id="fNom" autocomplete="name" value="' + esc(form.nombre) + '"></label>' +
+    '<label class="fld"><span>Celular (WhatsApp)</span><input id="fCel" inputmode="tel" autocomplete="tel" placeholder="09…" value="' + esc(form.cel) + '"></label>' +
+    '<div class="grp"><p>Pago</p><div class="seg"><button type="button" data-pago="Efectivo" aria-pressed="' + !transf + '">Efectivo</button><button type="button" data-pago="Transferencia" aria-pressed="' + transf + '">Transferencia</button></div>' +
+    (transf ? cuentasHtml() + '<label class="file' + (form.comp ? ' ok' : '') + '"><input type="file" id="fComp" accept="image/*">' +
+        (form.compPrev ? '<img src="' + form.compPrev + '" alt="Su comprobante">' : CAM) +
+        '<span>' + (form.comp ? 'Comprobante listo' : 'Subir foto del comprobante') + '<small>' + (form.comp ? 'Toque para cambiarlo' : 'Captura de pantalla o foto de la transferencia') + '</small></span></label>' : '') + '</div>' +
+    '<div class="sum"><div><span>Comida</span><span>' + money(sub) + '</span></div>' +
+    (dom ? '<div><span>Envío</span><span>' + (loc.estado === 'lista' ? (loc.envio != null ? money(envio) : 'se calcula al confirmar') : 'toque su ubicación') + '</span></div>' : '') +
+    '<div class="t"><span>Total</span><span>' + money(sub + envio) + '</span></div></div>' +
+    (err ? '<p class="err" role="alert">' + err + '</p>' : '') +
+    '<button type="button" class="bigbtn" id="go"' + (enviando ? ' disabled' : '') + '><span>' + (enviando ? 'Enviando su pedido…' : 'Confirmar pedido') + '</span><span>' + money(sub + envio) + '</span></button>'
+  );
+  var keep = function () {
+    var g = function (id) { var el = $(id, layer); return el ? el.value : null; };
+    if (g('#fNom') != null) form.nombre = g('#fNom'); if (g('#fCel') != null) form.cel = g('#fCel'); if (g('#fRef') != null) form.ref = g('#fRef');
+  };
+  $$('[data-q]', layer).forEach(function (b) { b.onclick = function () { keep(); var x = cart[+b.dataset.q]; x.q += +b.dataset.d; if (x.q <= 0) cart.splice(+b.dataset.q, 1); paintCart(); if (!cart.length) return closeSheet(); openCart(); }; });
+  $$('[data-modo]', layer).forEach(function (b) { b.onclick = function () { keep(); modo = b.dataset.modo; syncModo(); openCart(); }; });
+  $$('[data-pago]', layer).forEach(function (b) { b.onclick = function () { keep(); form.pago = b.dataset.pago; openCart(); }; });
+  var gb = $('#gps', layer) || null, gb2 = $('#gps2', layer);
+  [gb, gb2].forEach(function (b) { if (b) b.onclick = function () { keep(); tomarUbicacion(function () { if ($('.sheet', layer)) openCart(); }); }; });
+  var fc = $('#fComp', layer);
+  if (fc) fc.onchange = function () { keep(); leerComprobante(fc.files[0], function (e) { openCart(e); }); };
+  $('#go', layer).onclick = function () { keep(); confirmar(); };
+}
+function syncModo() { $$('#modes [aria-pressed]').forEach(function (b, k) { b.setAttribute('aria-pressed', (k === 0) === (modo === 'dom')); }); }
+
+function waTexto() {
+  var l = ['*Pedido para El Rey del Ceviche*'];
+  cart.forEach(function (x) { l.push('• ' + x.q + 'x ' + x.n + (x.opts.length ? ' (' + x.opts.map(function (o) { return o.n; }).join(', ') + ')' : '') + ' — ' + money(pre(byId[x.id], x.opts) * x.q)); });
+  l.push('Comida: ' + money(subtotal()));
+  l.push(modo === 'dom' ? 'A domicilio' + (loc.lat ? ': https://maps.google.com/?q=' + loc.lat + ',' + loc.lng : '') + (form.ref ? ' · ' + form.ref : '') : 'Retiro en el local');
+  l.push('Pago: ' + form.pago); l.push('Nombre: ' + form.nombre);
+  return l.join('\n');
+}
+function tokNuevo() { var a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+var TOK = null;
+function confirmar() {
+  if (enviando) return;
+  var tel = form.cel.replace(/\D/g, '');
+  if (modo === 'dom' && loc.estado !== 'lista') return openCart('Toque «usar su ubicación» para saber dónde llevarle el pedido.');
+  if (!form.nombre.trim()) return openCart('Escriba su nombre para el pedido.');
+  if (!/^09\d{8}$/.test(tel) && !/^5939\d{8}$/.test(tel)) return openCart('Escriba su celular de 10 dígitos (09…) para avisarle cuando salga.');
+  if (form.pago === 'Transferencia' && !form.comp) return openCart('Suba la foto del comprobante de la transferencia.');
+  guardar('cliente', { nombre: form.nombre.trim(), cel: tel });
+  TOK = TOK || tokNuevo();
+  var body = {
+    restaurante_id: CFG.rid, tok: TOK, nombre: form.nombre.trim(), tel: tel, modo: modo === 'dom' ? 'delivery' : 'retiro',
+    coords: modo === 'dom' ? { lat: loc.lat, lng: loc.lng } : null, referencia: modo === 'dom' ? form.ref.trim() : '',
+    items: cart.map(function (x) { return { n: x.n, q: x.q, p: Math.round(pre(byId[x.id], x.opts) * 100) / 100, o: x.opts.map(function (o) { return o.n; }) }; }),
+    pago: form.pago, comprobante: form.pago === 'Transferencia' ? form.comp : null
+  };
+  enviando = true; openCart();
+  var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
+  fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { return r.json(); })
+    .then(function (r) {
+      clearTimeout(t); enviando = false;
+      if (r && r.ok) return listo(r);
+      var msj = r && r.motivo === 'cerrado' ? 'El local está cerrado ahora. Atendemos de ' + ((CFG.horario || {}).abre || '') + ' a ' + ((CFG.horario || {}).cierra || '') + '.'
+        : r && r.motivo === 'prueba' ? 'Los pedidos por la página se abren muy pronto. Mientras tanto, envíelo por WhatsApp:'
+        : r && r.motivo === 'muchos' ? 'Ya tiene pedidos en curso. Escríbanos por WhatsApp:'
+        : 'No pudimos registrar el pedido. Intente otra vez o envíelo por WhatsApp:';
+      fallo(msj);
+    }).catch(function () { clearTimeout(t); enviando = false; fallo('Se cortó la conexión. Intente otra vez (no se duplica) o envíelo por WhatsApp:'); });
+}
+function fallo(msj) {
+  openCart(msj + '<a class="bigbtn alt" target="_blank" rel="noopener" href="https://wa.me/' + CFG.wa + '?text=' + encodeURIComponent(waTexto()) + '">Enviar por WhatsApp</a>');
+}
+function listo(r) {
+  var dom = modo === 'dom';
+  sheet('<div class="ok"><h3>¡Pedido recibido!</h3><p class="sub">Gracias, ' + esc(form.nombre.trim().split(' ')[0]) + '. El Rey del Ceviche ya lo tiene en su pantalla.</p>' +
+    '<span class="code">' + esc(r.codigo) + '</span>' +
+    '<p class="note">Total ' + money(r.total) + (dom && r.envio ? ' (envío ' + money(r.envio) + ')' : '') + ' · ' + (form.pago === 'Transferencia' ? 'Transferencia: el local revisa su comprobante.' : 'Paga en efectivo al ' + (dom ? 'recibir' : 'retirar') + '.') + '</p>' +
+    '<a class="bigbtn" href="' + esc(r.seguimiento) + '"><span>Seguir mi pedido</span><span>→</span></a>' +
+    '<button type="button" class="bigbtn alt" data-close>Volver a la carta</button></div>');
+  guardar('ultimo', { codigo: r.codigo, seg: r.seguimiento, ts: Date.now() });
+  cart = []; TOK = null; form.comp = null; form.compPrev = null; paintCart();
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('button,[data-close]'); if (!t) return;
+  if (t.matches('[data-close]')) return closeSheet();
+  if (t.dataset.add) { var it = byId[t.dataset.add]; if (!it || !it.ok) return toast('Agotado hoy'); return it.op.length ? openOptions(it) : addItem(it, []); }
+  if (t.id === 'verPedido') return openCart();
+});
+$$('#modes span').forEach(function (s, k) { s.setAttribute('role', 'button'); s.tabIndex = 0; s.onclick = function () { modo = k === 0 ? 'dom' : 'ret'; syncModo(); }; });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !enviando) closeSheet(); });
+paintCart();
+})();
+</script>
+</body>
+</html>
