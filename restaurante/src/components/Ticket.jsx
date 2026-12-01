@@ -433,7 +433,7 @@ export default function Ticket({ pedido, columna, grande = false, ocupadoMin = 0
       {/* acciones por etapa */}
       {esNuevo && !rechazando && esperandoPago(pedido) && (
         <div className="flex flex-col gap-2">
-          <div className="rounded-lg bg-preparando/10 border border-preparando px-3 py-2.5 text-sm font-bold text-preparando">
+          <div className="rounded-lg bg-bg2 border-2 border-preparando px-3 py-2.5 text-sm font-bold text-preparando">
             ⏳ Esperando el pago. El cliente tiene que subir la foto del comprobante desde su link; cuando llegue, suena y lo puede aceptar.
           </div>
           <BotonSecundario onClick={() => setRechazando(true)} disabled={cargando} alto={grande ? 'h-14' : 'h-11'} extra="!text-nuevo">
