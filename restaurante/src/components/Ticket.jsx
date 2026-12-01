@@ -358,6 +358,26 @@ export default function Ticket({ pedido, columna, grande = false, ocupadoMin = 0
         {columna === 'entregando' && <Chip tono="azul">{LABEL_MOTO[pedido.estado_pedido] || 'Con el motorizado'}</Chip>}
       </div>
 
+      {/* 30-nov-2026 (David: «¿en ese panel llega el comprobante? ¿lo pueden ver?»): pago por transferencia → la foto del
+          comprobante que el cliente subió desde su link (pedidos_sistema.comprobante_url), en miniatura y grande al tocarla. */}
+      {MODO_SISTEMA && /transf/i.test(String(pago || '')) && (
+        pedido.comprobante_url ? (
+          <a href={pedido.comprobante_url} target="_blank" rel="noopener noreferrer"
+             className="flex items-center gap-3 bg-bg2 border border-borde rounded-lg p-2 no-underline">
+            <img src={pedido.comprobante_url} alt="Comprobante" loading="lazy"
+                 className={`${compacto ? 'w-10 h-10' : 'w-16 h-16'} object-cover rounded-md bg-white shrink-0`} />
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-white">🧾 Comprobante recibido</div>
+              <div className="text-xs text-gray-400">Tóquelo para verlo grande y revise que llegó a su cuenta</div>
+            </div>
+          </a>
+        ) : (
+          <div className="bg-nuevo/10 border border-nuevo rounded-lg px-3 py-2 text-sm font-bold text-nuevo">
+            🧾 Sin comprobante todavía · el cliente lo sube desde su link
+          </div>
+        )
+      )}
+
       {/* cliente */}
       {!compacto && (
         <div className="flex items-center gap-2">
