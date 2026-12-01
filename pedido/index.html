@@ -769,6 +769,12 @@
     // (pedidos de WhatsApp y de la página). La foto sube directo a Storage con URL firmada; el panel del local la ve al instante.
     if (esSistema && /transf/i.test(String(pago || '')) && !/cancel|rechaz/i.test(String(pedido.estado_pedido || ''))) {
       var yaComp = !!pedido.comprobante_url;
+      // 30-nov-2026 (David: «no más mensajes, que eso se haga dentro del link»): cuando el local ACEPTA el pedido en su panel, aquí
+      // mismo pasa a «Pago confirmado» (sin WhatsApp). Ya no se muestran la cuenta ni el botón de subir.
+      if (pedido.restaurante_aceptado) {
+        p += '<div class="cta-banco"><div class="t ok">✅ Pago confirmado</div><p style="margin:0">' +
+          (yaComp ? 'El local revisó su comprobante' : 'El local confirmó su pago') + ' y ya está preparando su pedido.</p></div>';
+      } else
       p += '<div class="cta-banco">' +
         (yaComp ? '<div class="t ok">Comprobante recibido</div><p style="margin:0 0 6px">El local lo está revisando. Si se equivocó de foto, puede cambiarla.</p>'
           : '<div class="t">Pague primero por transferencia</div><p style="margin:0 0 6px;color:#0F172A">Transfiera <b>' + dinero(total) + '</b> y suba aquí la foto del comprobante. El local prepara su pedido cuando lo vea.</p>') +
