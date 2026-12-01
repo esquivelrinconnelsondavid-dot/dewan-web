@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { calcularPagoAlRestaurante, formatDinero, formatHoraEC } from '../lib/formato';
 import { hayImpresion, imprimirComanda } from '../lib/comanda';
-import { MODO_HP, MODO_SISTEMA, MODO_US, codigoPedido, esDomicilio } from '../lib/config';
+import { MODO_HP, MODO_SISTEMA, MODO_US, codigoPedido, esDomicilio, esperandoPago } from '../lib/config';
 import { aceptarPedido, rechazarPedido, marcarEntregado, marcarSalio, sumarMinutos, marcarListoDewan, marcarListoSistema, cancelarPedidoAceptado } from '../lib/pedidos';
 import { parsearDetalle, porConfirmar, limpiarDireccion, telefonoLocal, canalPedido, inicial, colorInicial, haceCuanto } from '../lib/detalle';
 import { IcoCheck, IcoImpresora, IcoTelefono, IcoPin, IcoNota, IcoMoto, IcoReloj, IcoAlerta } from './Iconos';
@@ -431,7 +431,17 @@ export default function Ticket({ pedido, columna, grande = false, ocupadoMin = 0
       )}
 
       {/* acciones por etapa */}
-      {esNuevo && !rechazando && (
+      {esNuevo && !rechazando && esperandoPago(pedido) && (
+        <div className="flex flex-col gap-2">
+          <div className="rounded-lg bg-preparando/10 border border-preparando px-3 py-2.5 text-sm font-bold text-preparando">
+            ⏳ Esperando el pago. El cliente tiene que subir la foto del comprobante desde su link; cuando llegue, suena y lo puede aceptar.
+          </div>
+          <BotonSecundario onClick={() => setRechazando(true)} disabled={cargando} alto={grande ? 'h-14' : 'h-11'} extra="!text-nuevo">
+            No podemos
+          </BotonSecundario>
+        </div>
+      )}
+      {esNuevo && !rechazando && !esperandoPago(pedido) && (
         <>
           <div className={`grid grid-cols-5 ${grande ? 'gap-2' : 'gap-1.5'}`}>
             {TIEMPOS_PRESET.map((m) => (

@@ -10,6 +10,13 @@
 //                         de avisos al cliente bajo VITE_N8N_WEBHOOK_BASE (def: timer-restaurante / — / —)
 export const PEDIDOS_TABLE = import.meta.env.VITE_PEDIDOS_TABLE || 'pedidos_delivery';
 export const MODO_SISTEMA = String(import.meta.env.VITE_MODO_SISTEMA) === 'true';
+// 30-nov-2026 (David: «no entiendo por qué sale en el panel para aceptar si no han pagado»): pedido del sistema por
+// TRANSFERENCIA sin comprobante = «esperando el pago»: no suena, no abre el aviso grande y no se puede aceptar.
+// Cuando el cliente sube la foto desde su link (comprobante_url) entra normal: suena y se acepta.
+export function esperandoPago(p) {
+  return MODO_SISTEMA && !!p && p.estado_pedido === 'pendiente_restaurante' && !p.restaurante_aceptado &&
+    /transf/i.test(String(p.metodo_pago || '')) && !p.comprobante_url;
+}
 export const MODO_HP = String(import.meta.env.VITE_MODO_HP) === 'true' || MODO_SISTEMA;
 export const MARCA = import.meta.env.VITE_MARCA || 'DEWAN';
 export const TIMER_PATH = import.meta.env.VITE_N8N_TIMER_PATH || 'timer-restaurante';

@@ -25,7 +25,7 @@ import {
 import { registrarPushRestaurante, olvidarRestaurantePush } from './lib/push';
 import { tiempoSinDatos } from './lib/conexion';
 import { resucitarSocket } from './lib/supabase';
-import { MARCA, MODO_HP, MODO_SISTEMA, MODO_US } from './lib/config';
+import { MARCA, MODO_HP, MODO_SISTEMA, MODO_US, esperandoPago } from './lib/config';
 import { aplicarTemaLocal } from './lib/tema';
 
 function buildTabs(nuevosCount, enProcesoCount, opinionesSinLeer) {
@@ -161,7 +161,8 @@ function Panel({ restaurante, onLogout, onActualizarRestaurante }) {
   }
 
   const enProceso = [...listos, ...entregando];
-  const nuevosVisibles = entrantes.filter((p) => !minimizados.has(p.id));
+  // el aviso grande no se abre con un pedido por transferencia que todavía no paga (esperandoPago)
+  const nuevosVisibles = entrantes.filter((p) => !minimizados.has(p.id) && !esperandoPago(p));
   const conEstadoLocal = !(MODO_HP && !MODO_SISTEMA) && !MODO_US;
   const resumenHoy = MODO_US ? 'Cuando un pedido salga con el repartidor aparecerá aquí.' : 'Cuando un pedido salga con el motorizado aparecerá aquí.';
 

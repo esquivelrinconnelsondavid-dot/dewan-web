@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase, consultarConTimeout } from '../lib/supabase';
-import { PEDIDOS_TABLE, MODO_SISTEMA, MODO_US, codigoPedido } from '../lib/config';
+import { PEDIDOS_TABLE, MODO_SISTEMA, MODO_US, codigoPedido, esperandoPago } from '../lib/config';
 import { marcarDatosOk, ultimoDatosOk } from '../lib/conexion';
 import { startAlertLoop, stopAlertLoop, showPushNotification } from '../lib/notifications';
 import { inicioDelDiaECisoUtc } from '../lib/formato';
@@ -67,6 +67,8 @@ export function usePedidosRestaurante(restaurante) {
   const [pedidos, setPedidos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const conocidosRef = useRef(new Set());
+  // pedidos por transferencia que esperan el comprobante: suenan recién cuando llega la foto
+  const esperandoRef = useRef(new Set());
   // EE.UU.: ids que se vieron en la última consulta (para apagar la alarma de un pedido que desaparece).
   const visiblesRef = useRef(new Set());
 
@@ -139,6 +141,15 @@ export function usePedidosRestaurante(restaurante) {
       if (p.estado_pedido !== 'pendiente_restaurante' || p.restaurante_aceptado) {
         stopAlertLoop(p.id);
       }
+      if (esperandoPago(p)) { conocidosRef.current.add(p.id); esperandoRef.current.add(p.id); return; }
+      if (esperandoRef.current.has(p.id)) {
+        // ya llegó el comprobante: ahora sí entra como pedido nuevo (suena aunque haya pasado rato)
+        esperandoRef.current.delete(p.id);
+        if (p.estado_pedido === 'pendiente_restaurante' && !p.restaurante_aceptado) {
+          startAlertLoop(p.id, { title: `🔔 Pagado: pedido ${codigoPedido(p)}`, body: `Comprobante recibido — ${p.cliente_nombre || 'Cliente'}` });
+        }
+        return;
+      }
       if (conocidosRef.current.has(p.id)) return;
       conocidosRef.current.add(p.id);
       if (esPendienteFresco(p)) {
@@ -200,7 +211,8 @@ export function usePedidosRestaurante(restaurante) {
             });
             if (!conocidosRef.current.has(nuevo.id)) {
               conocidosRef.current.add(nuevo.id);
-              if (nuevo.estado_pedido === 'pendiente_restaurante') {
+              if (esperandoPago(nuevo)) esperandoRef.current.add(nuevo.id);
+              else if (nuevo.estado_pedido === 'pendiente_restaurante') {
                 const monto = Number(nuevo.monto_total) || 0;
                 const cuerpo = monto > 0
                   ? `$${monto.toFixed(2)} — ${nuevo.cliente_nombre || 'Cliente'}`
@@ -225,6 +237,13 @@ export function usePedidosRestaurante(restaurante) {
               if (!existe) return [nuevo, ...prev];
               return prev.map((p) => (p.id === nuevo.id ? { ...p, ...nuevo } : p));
             });
+            // Transferencia: llegó el comprobante → recién ahora suena como pedido nuevo.
+            if (esperandoRef.current.has(nuevo.id) && !esperandoPago(nuevo)) {
+              esperandoRef.current.delete(nuevo.id);
+              if (nuevo.estado_pedido === 'pendiente_restaurante' && !nuevo.restaurante_aceptado) {
+                startAlertLoop(nuevo.id, { title: `🔔 Pagado: pedido ${codigoPedido(nuevo)}`, body: `Comprobante recibido — ${nuevo.cliente_nombre || 'Cliente'}` });
+              }
+            }
             // Si lo acaban de aceptar, paramos la alarma.
             if (nuevo.restaurante_aceptado && !viejo?.restaurante_aceptado) {
               stopAlertLoop(nuevo.id);
