@@ -342,7 +342,7 @@
     <link rel="dns-prefetch" href="https://wfpdtjmmrhhfuxayvpzu.supabase.co">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         *{margin:0;padding:0;box-sizing:border-box}
         :root{
@@ -1392,6 +1392,267 @@
         .alm-tira-todos .alm-tira-flyer{background:var(--acc-soft);border-color:rgba(232,67,26,.25)}
         .alm-tira-todos .alm-dia-ini{font-size:2.2rem;color:var(--acc);font-weight:900}
         .alm-opt-extra{font-size:.74rem;font-weight:900;color:var(--acc);margin-left:4px}
+        /* ═══════════ APP LIMPIA (6-dic-2026) ═══════════
+           David eligió: cabecera AZUL MARINO, naranja solo en lo que se toca para pedir (+, carrito, Agregar),
+           verde solo para «Abierto»/«Precio del local», una sola letra (Plus Jakarta Sans) e íconos de línea.
+           En computadora (≥960 px) se ve como página web, no como un celular en el medio. */
+        :root{
+            --navy:#16284A;--navy-2:#1E3F7A;--navy-soft:#E7EDF7;--fill:#F1F3F7;
+            --texto:#17233D;--gris:#5F6878;--gris-2:#5F6878;--border:#E3E7EE;--card2:#F1F3F7;
+        }
+        body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+        .dw-i{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:inline-block;vertical-align:-.2em}
+
+        /* Cabecera azul: dirección + carrito + buscador */
+        .dw-head{background:var(--navy);color:#fff;border-radius:0 0 22px 22px;padding-bottom:14px}
+        .dw-head .nh-top{padding:12px 16px 0}
+        .dw-head .nh-dir{color:#fff}
+        .dw-head .nh-dir-l{color:rgba(255,255,255,.72);font-weight:600}
+        .dw-head .nh-dir-v,.dw-head .nh-dir-v.vacia{color:#fff;font-weight:700;font-size:1rem;display:flex;align-items:center;gap:5px}
+        .nh-pin,.nh-chev{display:inline-flex;align-items:center}
+        .nh-pin .dw-i{width:15px;height:15px}
+        .nh-chev .dw-i{width:16px;height:16px;opacity:.85}
+        .dw-head .nh-pin{color:#FFB59E}
+        .dw-cart{position:relative;width:42px;height:42px;min-width:42px;padding:0;border-radius:50%;display:grid;place-items:center;border:none;flex-shrink:0}
+        .dw-cart .dw-i{width:20px;height:20px}
+        .dw-cart i{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--acc);color:#fff;font-style:normal;font-size:.68rem;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+        .dw-head .dw-cart{background:rgba(255,255,255,.14);color:#fff}
+        .dw-head .dw-cart i{border-color:var(--navy)}
+        .dw-head .nh-busca{background:#fff;color:var(--gris);border-radius:12px;box-shadow:0 6px 16px -8px rgba(0,0,0,.45);font-weight:500}
+        .nh-busca{border-radius:12px;font-weight:500}
+
+        /* Cabecera de las pantallas internas (Restaurantes, una categoría) */
+        .dw-sub{display:flex;align-items:center;gap:10px;padding:12px 16px 4px}
+        .dw-back{width:42px;height:42px;border-radius:50%;border:none;background:var(--fill);color:var(--navy);display:grid;place-items:center;cursor:pointer;flex:none}
+        .dw-back .dw-i{width:20px;height:20px}
+        .dw-sub-t{flex:1;min-width:0;display:grid;line-height:1.2}
+        .dw-sub-t b{font-size:1.2rem;font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .dw-sub-t span{font-size:.78rem;color:var(--gris);font-weight:500}
+        .dw-sub .dw-cart{background:var(--fill);color:var(--navy)}
+
+        /* Cuadros de servicios */
+        .dw-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:14px 16px 0}
+        .dw-tile{position:relative;background:var(--fill);border:none;border-radius:14px;padding:10px 4px;display:grid;justify-items:center;align-content:start;gap:6px;font-family:inherit;font-size:.7rem;font-weight:600;color:var(--navy);text-align:center;cursor:pointer;overflow:hidden;min-height:84px}
+        .dw-tile .dw-tile-ic{width:38px;height:38px;border-radius:11px;background:#fff;color:var(--navy-2);display:grid;place-items:center}
+        .dw-tile .dw-tile-ic .dw-i{width:19px;height:19px}
+        .dw-tile .dw-tile-foto .dw-cat-ph{width:38px;height:38px}
+        .dw-tile em{position:absolute;top:6px;right:6px;background:var(--navy);color:#fff;font-style:normal;font-size:.56rem;font-weight:700;padding:2px 6px;border-radius:999px}
+        .dw-tile.grande{grid-column:span 2;justify-items:start;text-align:left;padding:12px;min-height:96px;gap:2px}
+        .dw-tile.grande b{font-size:.92rem;font-weight:800}
+        .dw-tile.grande span{font-size:.68rem;font-weight:500;color:var(--gris);max-width:64%;line-height:1.3}
+        .dw-tile.grande img{position:absolute;right:-12px;bottom:-12px;width:80px;height:80px;border-radius:50%;object-fit:cover}
+        .dw-tile.grande .dw-tile-ic{position:absolute;right:10px;bottom:10px;width:46px;height:46px;border-radius:50%}
+        .dw-tile:active{transform:scale(.97)}
+
+        /* Foto (o ícono) de categoría */
+        .dw-cat-ph{position:relative;display:block;width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--navy-soft)}
+        .dw-cat-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+        .dw-cat-ic{position:absolute;inset:0;display:grid;place-items:center;color:var(--navy-2)}
+        .dw-cat-ic .dw-i{width:22px;height:22px}
+        .cat-chip-icon{background:transparent;border:2px solid transparent;width:60px;height:60px}
+        .cat-chip-icon img{width:100%;height:100%}
+        .cat-chip{font-size:.7rem;font-weight:600;color:var(--texto)}
+        .cat-chip.active .cat-chip-icon{border-color:var(--navy);background:transparent;box-shadow:none}
+        .cat-chip.active{color:var(--navy);font-weight:800}
+
+        /* Banner */
+        .nh-hb-slide{border-radius:16px}
+        .nh-hb-slide.marca{background:var(--navy)}
+        .nh-hb-slide.con-foto::after{background:linear-gradient(90deg,rgba(12,16,28,.82) 0%,rgba(12,16,28,.45) 55%,rgba(12,16,28,0) 100%)}
+        .nh-hb-txt small,.nh-hb-slide.marca .nh-hb-txt small{color:rgba(255,255,255,.8);font-weight:700}
+        .nh-hb-txt b{font-weight:800}
+        .nh-hb-txt span{color:rgba(255,255,255,.9);font-weight:500}
+        .nh-hb-txt em{font-weight:700;color:var(--navy)}
+        .dw-hb-ic{position:absolute;right:18px;top:50%;transform:translateY(-50%);width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;z-index:1}
+        .dw-hb-ic .dw-i{width:36px;height:36px;stroke-width:1.6}
+        .nh-hb-dots i.on{background:var(--navy)}
+
+        /* Títulos de sección */
+        .destacados-scroll{scroll-padding-left:16px;scroll-padding-right:16px}
+        .destacados .destacados-title,.nh-sec b{font-weight:800;color:var(--navy);font-size:1.06rem}
+        .destacados .destacados-sub,.nh-sec span{font-weight:500;color:var(--gris)}
+
+        /* Carril de platos: foto + nombre + local + precio, sin cajas */
+        body .dest-card{background:transparent;border:none;box-shadow:none;padding:0;width:148px}
+        body .dest-card .dest-name{font-weight:600;color:var(--texto)}
+        .dest-rest-tag{color:var(--gris);font-weight:500}
+        .dest-price{font-weight:700;color:var(--texto)}
+        .dest-plus{background:#fff;color:var(--acc);border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.12);font-weight:600}
+
+        /* Filtros: todos del mismo estilo (sin borde punteado) */
+        .sort-bar.nh-filtros .pill,.sort-bar.nh-filtros .pill-gps{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border:1px solid var(--border);border-radius:999px;background:#fff;color:var(--texto);font-weight:600;font-size:.76rem}
+        .sort-bar.nh-filtros .pill.active{background:var(--navy);border-color:var(--navy);color:#fff}
+        .pill-gps .dw-i{width:14px;height:14px}
+
+        /* Tarjeta del local */
+        .grid3-name{font-weight:700;color:var(--texto)}
+        .rc2-meta,.grid3-meta{color:var(--gris);font-weight:500}
+        .rc2-chip{font-weight:700;color:var(--navy)}
+        .rc2-chip.rc2-dest{background:var(--navy);color:#fff}
+        .dw-pl{position:absolute;left:8px;bottom:8px;z-index:3;display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.95);color:var(--texto);font-size:.64rem;font-weight:700;border-radius:999px;padding:3px 9px 3px 7px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+        .dw-pl .dw-i,.grid3-pl .dw-i{width:12px;height:12px;stroke-width:2.6;color:var(--green)}
+        .grid3-pl{display:inline-flex;align-items:center;gap:4px}
+        .dest-promo{background:var(--navy-soft);color:var(--navy);font-weight:700}
+
+        /* ── COMPUTADORA: página web de verdad (no un celular en el medio) ── */
+        @media (min-width:960px){
+            body{max-width:none}
+            #app{max-width:1200px;margin:0 auto;padding:0 32px 48px}
+            .dw-head{display:flex;align-items:center;gap:18px;border-radius:0;padding:14px 0;box-shadow:0 0 0 100vmax var(--navy);clip-path:inset(0 -100vmax)}
+            .dw-head .nh-top{display:contents}
+            .dw-head .nh-marca{order:1;width:40px;height:40px}
+            .dw-head .nh-dir{order:2;flex:0 1 300px}
+            .dw-head .nh-busca{order:3;flex:1;width:auto;margin:0;max-width:640px}
+            .dw-head .dw-cart{order:4;margin-left:auto}
+            .dw-sub{padding:20px 0 6px}
+            .dw-sub+.nh-busca{width:100%;max-width:640px;margin:10px 0 0}
+            .dw-tiles{grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;padding:24px 0 0}
+            .dw-tile{min-height:110px;font-size:.82rem;justify-content:center;align-content:center}
+            .dw-tile.grande{min-height:110px;padding:16px;align-content:start}
+            .dw-tile.grande b{font-size:1.05rem}
+            .dw-tile.grande span{font-size:.78rem}
+            .dw-tile.grande img{width:100px;height:100px}
+            .dw-tile:hover{background:var(--navy-soft)}
+            .nh-hb{padding-top:24px}
+            .nh-hb-scroll{padding:0;gap:16px}
+            .nh-hb-slide{flex:0 0 calc(50% - 8px);height:210px}
+            .nh-hb-txt{left:24px;top:28px}
+            .nh-hb-txt b{font-size:1.5rem}
+            .nh-hb-txt span{font-size:.9rem}
+            .destacados{margin-top:8px}
+            .destacados .destacados-head,.nh-sec{padding-left:0;padding-right:0}
+            .destacados .destacados-title,.nh-sec b{font-size:1.3rem}
+            .destacados .destacados-scroll{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 16px;overflow:visible;padding:0}
+            .destacados .destacados-scroll .dest-card{width:auto}
+            .destacados .destacados-scroll .dest-card:nth-child(n+13){display:none}
+            body .destacados .dest-emoji{width:100%;height:auto;aspect-ratio:4/3}
+            .dest-card:hover .dest-emoji{filter:brightness(.95)}
+            .cat-chips-wrap .cat-chips-scroll{flex-wrap:wrap;overflow:visible;padding:0;gap:14px}
+            .sort-bar,.sort-bar.nh-filtros{padding-left:0;padding-right:0}
+            .grid3-wrap,.grid3-wrap.nh-lista{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px;padding:8px 0 10px}
+            .grid3-card:hover .rc2-fotos img{filter:brightness(.95)}
+            .grid3-card,.dest-card,.dw-tile{cursor:pointer}
+            .app-footer{padding-left:0;padding-right:0}
+            .cart-float{left:auto;right:32px;transform:none;width:380px;max-width:380px}
+            .cart-sheet{left:auto;top:0;width:460px;height:100vh;max-height:100vh;border-radius:0;transform:translateX(100%);box-shadow:-20px 0 50px rgba(0,0,0,.18)}
+            .cart-sheet.open{transform:translateX(0)}
+            .modal-overlay{align-items:center}
+            .modal{border-radius:20px;max-width:520px}
+        }
+
+        /* Pantalla del local (APP LIMPIA): foto grande, logo encima, datos en una línea, pestañas subrayadas,
+           platos con la foto a la DERECHA y el + blanco con el signo naranja. */
+        .rest-detail-header{border-bottom:none;padding-bottom:6px}
+        .rest-detail-photo{height:200px}
+        .rest-detail-nav .btn-back,.rest-detail-nav .btn-cart,.rest-detail-nav .dw-cart{width:40px;height:40px;min-width:40px;padding:0;border-radius:50%;background:#fff;border:none;color:var(--navy);display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.18);backdrop-filter:none;-webkit-backdrop-filter:none}
+        .rest-detail-nav .dw-i{width:20px;height:20px}
+        .rest-detail-nav .dw-cart i{border-color:#fff}
+        .rest-detail-card{margin:-22px 0 0;padding:0 16px 4px;border:none;border-radius:22px 22px 0 0;box-shadow:none;background:var(--bg)}
+        .rest-detail-info{align-items:flex-end;gap:12px}
+        .rest-detail-avatar{width:72px;height:72px;border-radius:18px;margin-top:-30px;background:#fff!important;border:3px solid #fff!important;box-shadow:0 4px 14px rgba(0,0,0,.16)}
+        .rest-detail-avatar img{width:100%;height:100%;object-fit:cover}
+        .rest-detail-name{font-weight:800;font-size:1.35rem;color:var(--navy);display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+        .rest-detail-card .rest-meta{font-size:.8rem;color:var(--gris);font-weight:500;margin-top:2px}
+        .badge-open,.badge-closed{display:inline-flex;align-items:center;gap:5px;background:none;padding:0;margin-left:0;font-size:.74rem;font-weight:700;letter-spacing:0}
+        .badge-open{color:var(--green-ink)}
+        .badge-closed{color:#B42318}
+        .badge-open::before,.badge-closed::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+        .dw-rmeta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:12px;font-size:.82rem;color:var(--gris);font-weight:500}
+        .dw-rmeta span{display:inline-flex;align-items:center;gap:5px}
+        .dw-rmeta .dw-i{width:15px;height:15px;color:var(--navy-2)}
+        .dw-rmeta-ok{margin-top:6px}
+        .dw-ok{color:var(--texto)}
+        .dw-rmeta .dw-ok .dw-i{color:var(--green);stroke-width:2.6}
+        .cat-tabs-wrap{background:rgba(255,255,255,.97)}
+        .cat-tabs-back{display:grid;place-items:center;color:var(--navy);background:var(--fill);border:none}
+        .cat-tabs-back .dw-i{width:18px;height:18px}
+        .cat-tab{border:none;border-bottom:2px solid transparent;border-radius:0;padding:12px 4px;margin:0 8px;color:var(--gris);font-weight:600;background:none}
+        .cat-tab.active{background:none;color:var(--navy);border-color:var(--navy);font-weight:700}
+        .dw-msearch{display:flex;align-items:center;gap:8px;margin:14px 16px 4px;padding:0 12px;height:42px;border-radius:12px;background:var(--fill);color:var(--gris)}
+        .dw-msearch .dw-i{width:17px;height:17px}
+        .dw-msearch input{flex:1;min-width:0;border:none;background:none;font:inherit;font-size:.86rem;color:var(--texto);outline:none;height:100%}
+        .dw-mq-vacio{margin:10px 16px;font-size:.84rem;color:var(--gris)}
+        .menu-count{text-transform:none;letter-spacing:0;font-weight:600;font-size:.78rem;padding:10px 16px 0;margin-bottom:0}
+        .menu-section{padding:0 16px 14px}
+        .cat-label{color:var(--navy);text-transform:none;letter-spacing:-.01em;font-size:1.05rem;font-weight:800;padding:22px 0 4px}
+        .prod-card{border:none;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;padding:14px 0;margin:0;background:transparent}
+        .prod-card.in-cart{background:transparent}
+        .prod-top{flex-direction:row-reverse;gap:14px}
+        .prod-emoji{width:100px;height:100px;border-radius:12px;border:none}
+        .prod-name{font-weight:600;font-size:.95rem;color:var(--texto)}
+        .prod-desc{color:var(--gris);font-size:.8rem}
+        .prod-price{font-weight:700;font-size:1rem;color:var(--texto)}
+        .btn-agregar,.btn-qty-plus{background:#fff;color:var(--acc);border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.12);font-weight:600}
+        .destacados-title{color:var(--navy);font-weight:800}
+
+        /* Ficha del plato */
+        .foto-zoom{background:rgba(12,16,28,.72)}
+        .foto-zoom-box{border-radius:20px}
+        .foto-zoom-x{display:grid;place-items:center;background:#fff;color:var(--navy);box-shadow:0 2px 10px rgba(0,0,0,.2)}
+        .foto-zoom-x .dw-i{width:20px;height:20px}
+        .foto-zoom-name{font-weight:800;font-size:1.25rem;color:var(--navy)}
+        .foto-zoom-cta.dw-cta{display:flex;justify-content:space-between;align-items:center;font-weight:700;padding:15px 18px}
+
+        /* Que la sombra del carrito cerrado (fuera de pantalla) no se vea en el borde */
+        @media (min-width:960px){
+            .cart-sheet{box-shadow:none}
+            .cart-sheet.open{box-shadow:-20px 0 50px rgba(0,0,0,.18)}
+            .nh-hb-slide{scroll-snap-align:start}
+            /* Local en computadora: foto ancha, datos a la izquierda y el menú en 2 columnas */
+            .rest-detail-header{max-width:1200px}
+            .rest-detail-photo{height:300px;border-radius:0 0 20px 20px}
+            .rest-detail-nav{padding:16px 0 0}
+            .rest-detail-card{padding:0 4px 4px;background:transparent}
+            .rest-detail-card{margin-top:0}
+            .rest-detail-avatar{width:96px;height:96px;margin-top:-52px;border-radius:22px}
+            .rest-detail-name{font-size:1.9rem}
+            .cat-tabs-wrap{padding-left:0}
+            .dw-msearch{max-width:520px;margin:18px 0 4px}
+            .menu-count,.dw-mq-vacio{padding-left:0;margin-left:0}
+            .menu-section{padding:0 0 14px;display:grid;grid-template-columns:1fr 1fr;column-gap:40px;align-items:start}
+            .menu-section>.cat-label{grid-column:1/-1}
+            .prod-card{cursor:pointer}
+            .prod-emoji{width:120px;height:120px}
+            #app .destacados .destacados-head{padding-left:0}
+        }
+
+        /* Foto del local sin velo blanco; plato sin foto = fila de texto (sin emoji gris) */
+        .rest-detail-header::after,.rest-detail-photo::after,.rest-detail-photo::before{display:none}
+        .prod-top>div.prod-emoji{display:none}
+        .dw-webbar{display:none}
+        @media (min-width:960px){
+            .dw-webbar{display:flex;align-items:center;gap:18px;background:var(--navy);padding:14px 0;box-shadow:0 0 0 100vmax var(--navy);clip-path:inset(0 -100vmax);margin-bottom:8px}
+            .dw-webbar-marca{display:flex;align-items:center;gap:10px;background:none;border:none;color:#fff;font:inherit;font-weight:800;font-size:1.2rem;letter-spacing:.02em;cursor:pointer;padding:0}
+            .dw-webbar-marca img{border-radius:10px;display:block}
+            .dw-webbar .nh-busca{flex:1;max-width:640px;margin:0 0 0 24px;width:auto;background:#fff;color:var(--gris)}
+            .dw-webbar .dw-cart{margin-left:auto;background:rgba(255,255,255,.14);color:#fff}
+            .dw-webbar .dw-cart i{border-color:var(--navy)}
+            .dw-webbar~.dw-sub .dw-cart,.dw-webbar~.dw-sub+.nh-busca,.dw-webbar+.rest-detail-header .rest-detail-nav .dw-cart{display:none}
+            .rest-detail-photo{border-radius:20px}
+        }
+
+        /* Carrito y buscador con el mismo estilo limpio */
+        .btn-back{display:grid;place-items:center;border-radius:50%;border:none;background:var(--fill);color:var(--navy)}
+        .btn-back .dw-i{width:20px;height:20px}
+        .cart-header-title{font-weight:800;color:var(--navy)}
+        .cart-rest-label{color:var(--navy);font-weight:800;letter-spacing:0;text-transform:none;font-size:.95rem}
+        .cart-summary-title{color:var(--navy);letter-spacing:0;text-transform:none;font-size:.95rem;font-weight:800}
+        .loc-title{color:var(--navy);font-weight:800}
+        .pay-btn-icon .dw-i{width:24px;height:24px;color:var(--navy-2)}
+        .pay-transfer-note-icon .dw-i,.loc-missing-icon .dw-i{width:20px;height:20px;color:var(--navy-2)}
+        .empty-icon .dw-i{width:52px;height:52px;color:var(--navy-2);stroke-width:1.5}
+        .cart-nota-icon{display:grid;place-items:center;color:var(--gris)}
+        .cart-nota-icon .dw-i{width:17px;height:17px}
+        .search-input-wrap{border:1px solid var(--border);background:var(--fill);border-radius:12px}
+        .search-input-wrap:focus-within{border-color:var(--navy-2);background:#fff}
+        .search-input-wrap-icon{display:grid;place-items:center;color:var(--gris)}
+        .search-input{font-weight:500}
+        .search-section-title-v2{color:var(--navy);letter-spacing:0;text-transform:none;font-size:.95rem;font-weight:800}
+        @media (min-width:960px){
+            .search-header-v2{padding-left:0;padding-right:0}
+            .cart-sheet .cart-header{padding-top:24px}
+        }
+
     </style>
 </head>
 <body>
@@ -1533,8 +1794,9 @@
         function syncHistory(){
             if(_popping) return;
             var cur=history.state;
-            if(!cur||cur.v!==currentView||cur.r!==currentRestIdx){
-                try{history.pushState({v:currentView,r:currentRestIdx},'');}catch(e){}
+            var _m=(currentView==='home'&&window._modoRest)?1:0, _c=(currentView==='home'&&window._activeCat)||null;
+            if(!cur||cur.v!==currentView||cur.r!==currentRestIdx||(cur.m||0)!==_m||(cur.c||null)!==_c){
+                try{history.pushState({v:currentView,r:currentRestIdx,m:_m,c:_c},'');}catch(e){}
             }
         }
         function _isVisible(el){ if(!el) return false; var s=getComputedStyle(el); return s.display!=='none'&&s.visibility!=='hidden'; }
@@ -1582,7 +1844,7 @@
                 if(st.v==='rest'&&st.r!=null&&window.openRest){ openRest(st.r); }
                 else if(st.v==='cart'&&window.showCart){ showCart(); }
                 else if(st.v==='search'&&window.showSearch){ showSearch(''); }
-                else { renderHome(); }
+                else { window._modoRest=!!st.m; window._activeCat=st.c||null; renderHome(); }
             }catch(err){ try{renderHome();}catch(e3){} }
             _popping=false;
         });
@@ -2426,16 +2688,16 @@
         }
         function homeFoodRailInner(){
             var _hr=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Guayaquil'})).getHours();
-            var _sub=_hr<11?'🥐 Para el desayuno':(_hr<15?'🍽 Para el almuerzo':(_hr<19?'😋 Antojo de la tarde':'🌙 Para la cena'));
+            var _sub=_hr<11?'Para el desayuno':(_hr<15?'Para el almuerzo':(_hr<19?'Para la tarde':'Para la cena'));
             if(window._destHome===undefined){
-                var sk='<div class="destacados-head"><span class="destacados-title">🔥 Los más pedidos</span><span class="destacados-sub">'+_sub+'</span></div><div class="destacados-scroll">';
+                var sk='<div class="destacados-head"><span class="destacados-title">Los más pedidos</span><span class="destacados-sub">'+_sub+'</span></div><div class="destacados-scroll">';
                 for(var i=0;i<4;i++) sk+='<div class="dest-card" style="border:none;height:210px;background:linear-gradient(90deg,var(--card) 0%,var(--card2) 50%,var(--card) 100%);background-size:200% 100%;animation:skel-shimmer 1.6s ease-in-out infinite"></div>';
                 return sk+'</div>';
             }
             if(!window._destHome.length) return '';
             // Carril MEZCLADO (un solo scroll): variedad en un swipe. Cada tarjeta = foto del plato + logo del local.
-            if(window._destHome.every(function(p){return p.abierto===false})) _sub='🌙 Abren temprano · agenda tu antojo';
-            var h='<div class="destacados-head"><span class="destacados-title">🔥 Los más pedidos</span><span class="destacados-sub">'+_sub+'</span></div><div class="destacados-scroll">';
+            if(window._destHome.every(function(p){return p.abierto===false})) _sub='Abren temprano';
+            var h='<div class="destacados-head"><span class="destacados-title">Los más pedidos</span><span class="destacados-sub">'+_sub+'</span></div><div class="destacados-scroll">';
             window._destHome.forEach(function(p,idx){h+=_railCard(p,idx);});
             return h+'</div>';
         }
@@ -2470,7 +2732,7 @@
             var arr=kind==='momento'?window._momentoHome:window._temaHome;
             var col=kind==='momento'?_colFranja():_colTema();
             if(!arr||!arr.length||!col) return '';
-            var h='<div class="destacados-head"><span class="destacados-title">'+col.titulo+'</span><span class="destacados-sub">'+esc(col.sub)+'</span></div><div class="destacados-scroll">';
+            var h='<div class="destacados-head"><span class="destacados-title">'+esc(nhSinEmoji(col.titulo))+'</span><span class="destacados-sub">'+esc(nhMayus(col.sub))+'</span></div><div class="destacados-scroll">';
             arr.forEach(function(p,idx){h+=_railCard(p,idx,kind);});
             return h+'</div>';
         }
@@ -2552,7 +2814,7 @@
             ov.className='foto-zoom';
             ov.onclick=function(e){if(e.target===ov) cerrarZoom();};
             ov.innerHTML='<div class="foto-zoom-box">'+
-                '<button class="foto-zoom-x" aria-label="Cerrar" onclick="cerrarZoom()">✕</button>'+
+                '<button class="foto-zoom-x" aria-label="Cerrar" onclick="cerrarZoom()">'+dwI('x')+'</button>'+
                 '<img class="foto-zoom-img" src="'+esc(p.foto_url)+'" alt="'+esc(p.nombre)+'" onerror="cerrarZoom&&cerrarZoom()">'+
                 '<div class="foto-zoom-info">'+
                     '<div class="foto-zoom-name">'+esc(p.nombre)+'</div>'+
@@ -2573,7 +2835,7 @@
             ov.className='foto-zoom';
             ov.onclick=function(e){if(e.target===ov) cerrarZoom();};
             ov.innerHTML='<div class="foto-zoom-box">'+
-                '<button class="foto-zoom-x" aria-label="Cerrar" onclick="cerrarZoom()">✕</button>'+
+                '<button class="foto-zoom-x" aria-label="Cerrar" onclick="cerrarZoom()">'+dwI('x')+'</button>'+
                 '<img class="foto-zoom-img" src="'+esc(foto)+'" alt="'+esc(nombre||'')+'" onerror="cerrarZoom&&cerrarZoom()">'+
                 '<div class="foto-zoom-info">'+
                     '<div class="foto-zoom-name">'+esc(nombre||'')+'</div>'+
@@ -2605,9 +2867,9 @@
             ov.className='foto-zoom';
             ov.onclick=function(e){if(e.target===ov) cerrarZoom();};
             ov.innerHTML='<div class="foto-zoom-box">'+
-                '<button class="foto-zoom-x" aria-label="Cerrar" onclick="cerrarZoom()">✕</button>'+
+                '<button class="foto-zoom-x" aria-label="Cerrar" onclick="cerrarZoom()">'+dwI('x')+'</button>'+
                 (foto?'<img class="foto-zoom-img" id="ficha-plato-img" src="'+esc(mini||foto)+'" alt="'+esc(nombre)+'">'
-                     :'<div style="height:190px;display:flex;align-items:center;justify-content:center;font-size:5.2rem;background:var(--card2)">'+esc(emoji||'🍽️')+'</div>')+
+                     :'<div style="height:56px"></div>')+
                 '<div class="foto-zoom-info">'+
                     '<div class="foto-zoom-name">'+esc(nombre)+'</div>'+
                     (rest?'<div class="foto-zoom-sub">'+esc(rest)+'</div>':'')+
@@ -2616,8 +2878,8 @@
                         (envase?'<span style="font-size:.8rem;color:var(--gris);font-weight:700;margin-left:8px">'+esc(envase)+'</span>':'')+'</div>'+
                 '</div>'+
                 (cerrado
-                    ?'<div class="foto-zoom-cta" style="background:var(--card2);color:var(--gris-2);text-align:center;cursor:default">'+(hoy?'🔴 Este local cerró por hoy':(hc?'🔴 Ya no recibe pedidos por hoy · cierra a las '+esc(hc):'🔴 Cerrado ahora'+(ap?' · abre '+esc(ap):'')))+'</div>'
-                    :'<button class="foto-zoom-cta" id="ficha-plato-cta">🛒 Agregar al pedido'+(precio?' · '+esc(precio):'')+'</button>')+
+                    ?'<div class="foto-zoom-cta" style="background:var(--card2);color:var(--gris-2);text-align:center;cursor:default">'+(hoy?'Este local cerró por hoy':(hc?'Ya no recibe pedidos por hoy · cierra a las '+esc(hc):'Cerrado ahora'+(ap?' · abre '+esc(ap):'')))+'</div>'
+                    :'<button class="foto-zoom-cta dw-cta" id="ficha-plato-cta"><span>Agregar al pedido</span>'+(precio?'<span>'+esc(precio)+'</span>':'')+'</button>')+
                 (ya&&!cerrado?'<div class="foto-zoom-note">Ya tienes '+esc(ya)+' en el carrito</div>':'')+
             '</div>';
             document.body.appendChild(ov);
@@ -3407,6 +3669,106 @@
         // ══════ NUEVO INICIO (4-oct-2026): piezas del inicio con el orden de las apps grandes ══════
         // dónde te lo llevamos → buscador → puertas (Compras/Encomiendas) → categorías → promo que se desliza →
         // carriles → logos de los aliados → lista con filtros. Ver artefacto "Nuevo inicio DEWAN".
+        // ══════ APP LIMPIA (6-dic-2026, David eligió: cabecera azul marino + cuadros de servicios arriba + fotos grandes abajo).
+        // Íconos de LÍNEA (un solo juego, sin emojis ni dibujos 3D). dwI('nombre') devuelve el <svg>.
+        var DW_IC={
+            busca:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+            bolsa:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+            carrito:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+            caja:'<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+            cruz:'<path d="M4 9a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h4a1 1 0 0 1 1 1v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a1 1 0 0 1 1-1h4a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-4a1 1 0 0 1-1-1V4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4a1 1 0 0 1-1 1z"/>',
+            cubiertos:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+            etiqueta:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/>',
+            moto:'<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>',
+            reloj:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+            check:'<path d="M20 6 9 17l-5-5"/>',
+            pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+            abajo:'<path d="m6 9 6 6 6-6"/>',
+            atras:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+            der:'<path d="m9 18 6-6-6-6"/>',
+            mas:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+            menos:'<path d="M5 12h14"/>',
+            x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+            taza:'<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>',
+            estrella:'<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
+            info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+            billete:'<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+            banco:'<path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/>',
+            lapiz:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>'
+        };
+        function dwI(n,cls){return '<svg class="dw-i'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(DW_IC[n]||'')+'</svg>';}
+        // Fotos REALES de platos de DEWAN para las categorías (si una no carga, queda un ícono de línea).
+        var DW_FOTO_BASE='https://wfpdtjmmrhhfuxayvpzu.supabase.co/storage/v1/object/public/';
+        var DW_CAT_FOTO={
+            pollo:'menu-fotos-640/ed941e0d-f67b-4d84-bd99-6632a505306e/presa-1.jpg',
+            pizza:'menu-fotos-640/085e65ca-feb7-4ec9-be3b-2c444e481dda/pepperoni.jpg',
+            fastfood:'menu-fotos-640/3019550b-51cc-4e72-a243-690974b0b1bc/hamb-doble-carne.webp',
+            mariscos:'menu-fotos-640/a7a0ca53-1166-4e25-8749-824d4bc19c3b/camaron.jpg',
+            desayunos:'menu-fotos-640/8f9566af-b0af-477d-a381-6dc0e101b1e8/356aebaa-144f-4cc0-957f-42ece0c597e0.webp',
+            chifa:'menu-fotos/8f5d8827-5748-4252-bb30-33ef1646cb56/chaulafan-especial.jpg',
+            parrilla:'menu-fotos/f4c62125-b8ef-4ccb-9070-0602447ccbb1/cf18b74c-8869-46ee-a2b6-e82061aea543.webp',
+            postres:'menu-fotos-640/f00ea836-d899-4272-af75-495409f4e046/bandeja-fresilovers.webp',
+            mexicana:'menu-fotos-640/66659187-f75a-472a-a0a9-704aa8f5548a/86f77179-75db-4289-9171-97208c8e1d89.webp',
+            tipica:'menu-fotos-640/41529a85-8e46-44ef-81b1-c37ba7a3926b/empanada-mixta.webp',
+            cafeteria:'menu-fotos-640/41529a85-8e46-44ef-81b1-c37ba7a3926b/cafe-instantaneo.webp',
+            internacional:'menu-fotos-640/1dfa4e18-27e5-4196-be2a-dd08ccdc648c/combo-familiar.jpg'
+        };
+        var DW_CAT_IC={promohoy:'etiqueta',almuerzo:'cubiertos',cafeteria:'taza',sushi:'cubiertos',partido:'cubiertos'};
+        function dwCatIcono(k){
+            // El ícono queda DEBAJO de la foto: si la foto no carga, se ve el ícono.
+            return '<span class="dw-cat-ph"><span class="dw-cat-ic">'+dwI(DW_CAT_IC[k]||'cubiertos')+'</span>'+
+                (DW_CAT_FOTO[k]?'<img src="'+DW_FOTO_BASE+DW_CAT_FOTO[k]+'" alt="" width="56" height="56" loading="lazy" onerror="this.remove()">':'')+'</span>';
+        }
+        // Foto del cuadro «Restaurantes»: una foto real fija (varias portadas de locales son afiches con letras).
+        function dwFotoRestaurantes(){
+            return DW_FOTO_BASE+DW_CAT_FOTO.pizza;
+        }
+        // «Envío desde» del carrito = el mismo cálculo de la lista y del local (antes decía $1.30 fijo).
+        function dwEnvioDesdeCarrito(){try{var ns={},m=null;window._cart.forEach(function(c){ns[c.restaurante]=1;});Object.keys(ns).forEach(function(n){var r=getRestByName(n);if(r){var v=Number(r2(precioEnvioCliente(0,servicioRest(r))+corrimientoWeb(r)));if(m===null||v<m)m=v;}});return (m===null?1.30:m).toFixed(2);}catch(e){return '1.30';}}
+        function dwCarritoBtn(){
+            var n=window._cart.length?cartTotals().items:0;
+            return '<button class="btn-cart dw-cart'+(n?' has-items':'')+'" onclick="showCart()" aria-label="Ver tu pedido">'+dwI('bolsa')+(n?'<i>'+n+'</i>':'')+'</button>';
+        }
+        // Cuadros de servicios (como PedidosYa): 2 grandes + 4 chicos. Compras/Farmacia/Encomiendas solo si las puertas están abiertas.
+        function dwTilesHTML(){
+            var pv=nhPuertasVisibles();
+            var alm=ventanaAlmuerzosAbierta()?almuerzosDelDia().length:0;
+            var nLoc=((sessionData&&sessionData.resultados)||[]).filter(function(r){return r.tipo_acuerdo==='aliado'||r.tipo_acuerdo==='cliente_paga';}).length;
+            var h='<div class="dw-tiles">'+
+                '<button class="dw-tile grande" onclick="abrirRestaurantes()"><b>Restaurantes</b><span>'+(nLoc?nLoc+' locales de Riobamba':'Los locales de Riobamba')+'</span><img src="'+esc(dwFotoRestaurantes())+'" alt="" loading="lazy" onerror="this.remove()"></button>'+
+                (pv?'<button class="dw-tile grande" onclick="abrirPuerta(\'compra\')"><b>Compras</b><span>Súper, mercado y lo que necesites</span><i class="dw-tile-ic">'+dwI('carrito')+'</i></button>'
+                   :'<button class="dw-tile grande" onclick="toggleCategoryV2(\'promohoy\')"><b>Promos de hoy</b><span>Lo que está en oferta</span><i class="dw-tile-ic">'+dwI('etiqueta')+'</i></button>');
+            var chicos=[];
+            if(pv){chicos.push(['Farmacia','cruz',"abrirPuerta('compra','farmacia')"]);chicos.push(['Encomiendas','caja',"abrirPuerta('encomienda')"]);}
+            if(alm) chicos.push(['Almuerzos','cubiertos',"toggleCategoryV2('almuerzo')",alm+' hoy']);
+            if(pv) chicos.push(['Promos','etiqueta',"toggleCategoryV2('promohoy')"]);
+            var hr=_hNowEc().getHours();
+            var relleno=hr<11?['desayunos','cafeteria','pollo','fastfood']:(hr<16?['pollo','mariscos','fastfood','pizza']:['pizza','fastfood','pollo','postres']);
+            relleno.forEach(function(k){if(chicos.length<4)chicos.push([CAT_MAP_V2[k].label,null,"toggleCategoryV2('"+k+"')",null,k]);});
+            chicos.slice(0,4).forEach(function(c){
+                h+='<button class="dw-tile" onclick="'+c[2]+'">'+(c[3]?'<em>'+esc(c[3])+'</em>':'')+
+                    (c[4]?'<span class="dw-tile-foto">'+dwCatIcono(c[4])+'</span>':'<i class="dw-tile-ic">'+dwI(c[1])+'</i>')+
+                    '<span>'+esc(c[0])+'</span></button>';
+            });
+            return h+'</div>';
+        }
+        // Pantalla «Restaurantes»: categorías con foto + filtros + todos los locales (el inicio queda limpio).
+        window._modoRest=false;
+        window.abrirRestaurantes=function(){window._modoRest=true;window._activeCat=null;renderHome();try{window.scrollTo(0,0);}catch(e){}};
+        window.dwVolver=function(){
+            if(window._activeCat){toggleCategoryV2(window._activeCat);return;}
+            if(window._modoRest){window._modoRest=false;renderHome();try{window.scrollTo(0,0);}catch(e){}return;}
+            renderHome();
+        };
+        window.dwInicio=function(){window._modoRest=false;window._activeCat=null;renderHome();try{window.scrollTo(0,0);}catch(e){}};
+        function dwBarraWebHTML(){
+            return '<div class="dw-webbar"><button class="dw-webbar-marca" onclick="dwInicio()" aria-label="Ir al inicio"><img src="/app/icons-cliente/icon-192.png" alt="" width="36" height="36"><b>DEWAN</b></button>'+
+                '<button class="nh-busca" onclick="showSearch()">'+NH_SVG_BUSCA+'<span>Buscar locales o platos</span></button>'+dwCarritoBtn()+'</div>';
+        }
+        function dwSubHeadHTML(titulo,sub){
+            return '<div class="dw-sub"><button class="dw-back" onclick="dwVolver()" aria-label="Volver">'+dwI('atras')+'</button>'+
+                '<div class="dw-sub-t"><b>'+esc(titulo)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div>'+dwCarritoBtn()+'</div>';
+        }
         var NH_SVG_BUSCA='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M20 20l-4-4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>';
         // Íconos 3D propios (Microsoft Fluent Emoji, licencia MIT) en /app/img/cat3d/<clave>.webp:
         // se ven iguales en todos los celulares. Si una imagen no carga, queda el emoji de siempre.
@@ -3438,14 +3800,14 @@
         function nhHeaderHTML(hasGPS){
             var g=window._clientGPS,guardada=hasGPS?nhCalleGuardada(g.lat,g.lng):null;
             var val=hasGPS?(guardada?guardada.txt:((typeof ubicRestaurada==='function'&&ubicRestaurada())?'Tu ubicación de hace '+ubicEdadTxt():'Tu ubicación actual')):'Elige dónde';
-            if(hasGPS&&!guardada) setTimeout(function(){nhCalle(g.lat,g.lng,function(info){var v=document.getElementById('nh-dir-v');if(info&&info.txt&&v&&window._clientGPS===g)v.innerHTML='<span class="nh-pin">📍</span> '+esc(info.txt)+' <span class="nh-chev">▾</span>';});},0);
+            if(hasGPS&&!guardada) setTimeout(function(){nhCalle(g.lat,g.lng,function(info){var v=document.getElementById('nh-dir-v');if(info&&info.txt&&v&&window._clientGPS===g)v.innerHTML='<span class="nh-pin">'+dwI('pin')+'</span> '+esc(info.txt)+' <span class="nh-chev">'+dwI('abajo')+'</span>';});},0);
             return '<div class="nh-top">'+
                 '<img class="nh-marca" src="/app/icons-cliente/icon-192.png" alt="DEWAN" width="32" height="32">'+
                 '<button class="nh-dir" onclick="pedirUbicacionInicio()" aria-label="Elegir dónde te lo llevamos">'+
                     '<span class="nh-dir-l">Entregar en</span>'+
-                    '<span class="nh-dir-v'+(hasGPS?'':' vacia')+'" id="nh-dir-v" data-clarity-mask="True"><span class="nh-pin">📍</span> '+esc(val)+' <span class="nh-chev">▾</span></span>'+
+                    '<span class="nh-dir-v'+(hasGPS?'':' vacia')+'" id="nh-dir-v" data-clarity-mask="True"><span class="nh-pin">'+dwI('pin')+'</span> '+esc(val)+' <span class="nh-chev">'+dwI('abajo')+'</span></span>'+
                 '</button>'+
-                '<button class="btn-cart'+(window._cart.length?' has-items':'')+'" onclick="showCart()" style="flex-shrink:0">'+(window._cart.length?'🛒 '+cartTotals().items+' items':'🛒')+'</button>'+
+                dwCarritoBtn()+
             '</div>';
         }
         // "Entregar en" abre el selector con mapa: el cliente VE la calle antes de confirmar (David, 4-oct).
@@ -3788,12 +4150,12 @@
                 return '<a class="nh-activa" href="'+nhAttr(c.link)+'" onclick="event.preventDefault();nhSeguir(\''+nhAttr(tk)+'\')"><span aria-hidden="true">🛵</span><div><b>Tu '+(c.tipo==='compra'?'compra':'encomienda')+' '+esc(c.codigo)+'</b><small>'+(c.modo==='prueba'?'Prueba · ':'')+'Toca para ver dónde va</small></div><span class="nh-chev">›</span></a>';
             }catch(e){return '';}
         }
-        window.abrirPuerta=function(tipo){
+        window.abrirPuerta=function(tipo,lugarIni){
             if(tipo!=='compra'&&tipo!=='encomienda') return;
             cerrarPuerta();
             var dc=nhDatosCliente(),esC=tipo==='compra';
             var P=window._nhP={tipo:tipo,uid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),seqCot:0,
-                lugar:'',presup:'',sino:'llamar',que:'Documentos',paga:'envia',R:null,E:null,cot:null,enviando:false};
+                lugar:(tipo==='compra'&&lugarIni)?lugarIni:'',presup:'',sino:'llamar',que:'Documentos',paga:'envia',R:null,E:null,cot:null,enviando:false};
             var g=window._clientGPS;
             if(g){var ci=nhCalleGuardada(g.lat,g.lng);P.E={lat:Number(g.lat),lng:Number(g.lng),txt:ci?ci.txt:'Tu ubicación actual',cerca:ci?ci.cerca:''};}
             var h='<div class="nh-velo" onclick="cerrarPuerta()"></div><div class="nh-hoja" role="dialog" aria-modal="true" aria-labelledby="nh-hoja-t">'+
@@ -3802,7 +4164,7 @@
                     (esC?'Te lo compramos y te lo llevamos. Si cabe en la mochila de la moto, va.':'Llaves, documentos, remedios, un regalo… Si cabe en la mochila, te lo llevamos.')+
                 '</span></div><button class="nh-x" onclick="cerrarPuerta()" aria-label="Cerrar">✕</button></div>';
             if(esC){
-                h+='<span class="nh-lb">¿Dónde compramos?</span>'+nhChips('lugar',NH_LUGARES,'')+
+                h+='<span class="nh-lb">¿Dónde compramos?</span>'+nhChips('lugar',NH_LUGARES,P.lugar)+
                     '<button type="button" class="nh-punto" id="nh-pt-R" onclick="nhElegirPunto(\'R\')"><span class="ic" aria-hidden="true">🏬</span><span class="tx"><b id="nh-pt-R-t">La más cercana a la entrega</b><small id="nh-pt-R-s">¿Tienes un lugar exacto? Toca para marcarlo</small></span><span class="nh-quitar" id="nh-pt-R-x" role="button" aria-label="Quitar el lugar" onclick="event.stopPropagation();nhQuitarR()" hidden>✕</span></button>'+
                     '<label class="nh-lb" for="nh-que">¿Qué necesitas?</label><textarea class="nh-campo" id="nh-que" rows="3" maxlength="400" placeholder="Ej.: jarabe para la tos y 2 sueros de uva"></textarea>'+
                     '<span class="nh-lb">¿Cuánto cuesta, más o menos?</span>'+nhChips('presup',NH_PRESUP,'')+
@@ -3846,7 +4208,7 @@
             // Local DESTACADO abierto = 1ª lámina de la portada, con su promo
             ((sessionData&&sessionData.resultados)||[]).filter(function(r){return esDestacado(r)&&isRestOpen(r.horario)!==false;}).slice(0,2).forEach(function(r){
                 var f=((window._fotoRest&&window._fotoRest[r.id])||[])[0];
-                s.push({foto:f?thumb(f,720):'',logo:r.logo_url||'',k:'★ Destacado',t:r.nombre,d:r.destacado_texto||nhMayus(r.categoria_canonica||r.categoria||''),cta:'Ver el menú',on:"openRest('"+jsEsc(r.nombre)+"')"});
+                s.push({foto:f?thumb(f,720):'',logo:r.logo_url||'',k:'Destacado',t:r.nombre,d:r.destacado_texto||nhMayus(r.categoria_canonica||r.categoria||''),cta:'Ver el menú',on:"openRest('"+jsEsc(r.nombre)+"')"});
             });
             var col=_colTema(), tem=window._temaHome;
             if(col&&(tem===undefined||(tem&&tem.length))){
@@ -3854,20 +4216,20 @@
                 var dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
                 s.push({foto:foto,k:'Hoy '+dias[_hNowEc().getDay()],t:nhSinEmoji(col.titulo),d:nhMayus(col.sub),cta:'Ver platos',on:"nhIrA('home-tema-rail')"});
             }
-            if(promoEnvioDiaActivo()) s.push({ico:'/app/img/cat3d/promohoy.webp',k:'Hoy '+nombreDiaPromo(),t:'Envío a $1',d:'En aliados cercanos · pedidos desde $10',cta:'Ver locales',on:"nhIrA('nh-todos')"});
+            if(promoEnvioDiaActivo()) s.push({ic:'moto',k:'Hoy '+nombreDiaPromo(),t:'Envío a $1',d:'En aliados cercanos · pedidos desde $10',cta:'Ver locales',on:"nhIrA('nh-todos')"});
             var nuevos=((sessionData&&sessionData.resultados)||[]).filter(function(r){return _esNuevoRest(r)&&(r.tipo_acuerdo==='aliado'||r.tipo_acuerdo==='cliente_paga');});
             nuevos.sort(function(a,b){return (isRestOpen(a.horario)===false?1:0)-(isRestOpen(b.horario)===false?1:0);});
             nuevos.slice(0,2).forEach(function(r){
                 var f=((window._fotoRest&&window._fotoRest[r.id])||[])[0];
                 s.push({foto:f?thumb(f,720):'',logo:r.logo_url||'',k:'Nuevo en DEWAN',t:r.nombre,d:nhMayus(r.categoria_canonica||r.categoria||''),cta:'Ver el menú',on:"openRest('"+jsEsc(r.nombre)+"')"});
             });
-            if(nhPuertasVisibles()) s.push({ico:'/app/img/cat3d/encomienda.webp',k:'Encomiendas',t:'Si cabe en la mochila, te lo llevamos',d:'Llaves, documentos, remedios, un regalo',cta:'Enviar algo',on:"abrirPuerta('encomienda')"});
+            if(nhPuertasVisibles()) s.push({ic:'caja',k:'Encomiendas',t:'Si cabe en la mochila, te lo llevamos',d:'Llaves, documentos, remedios, un regalo',cta:'Enviar algo',on:"abrirPuerta('encomienda')"});
             if(!s.length) return '';
             var h='<div class="nh-hb"><div class="nh-hb-scroll" id="nh-hb" onscroll="nhHbDots(this)">';
             s.forEach(function(x){
                 h+='<button class="nh-hb-slide'+(x.foto?' con-foto':' marca')+'" onclick="'+x.on+'">'+
                     (x.foto?'<img class="foto" src="'+esc(x.foto)+'" alt="" loading="lazy" onerror="this.parentNode.classList.remove(\'con-foto\');this.parentNode.classList.add(\'marca\');this.remove()">':'')+
-                    (x.ico?'<img class="ico" src="'+x.ico+'" alt="" width="96" height="96">':'')+
+                    (x.ic?'<span class="dw-hb-ic">'+dwI(x.ic)+'</span>':'')+
                     (x.logo?'<img class="logo" src="'+esc(x.logo)+'" alt="" loading="lazy" onerror="this.remove()">':'')+
                     '<span class="nh-hb-txt"><small>'+esc(x.k)+'</small><b>'+esc(x.t)+'</b>'+(x.d?'<span>'+esc(x.d)+'</span>':'')+'<em>'+esc(x.cta)+'</em></span>'+
                 '</button>';
@@ -4002,7 +4364,7 @@
                     '<div class="nh-hh"><div><b id="nh-ubic-t">'+esc(o.titulo||'¿Dónde te lo llevamos?')+'</b><span id="nh-ubic-s">'+esc(o.sub||'Mueve el mapa hasta que el pin quede en la puerta')+'</span></div><button class="nh-x" onclick="cerrarUbicacion()" aria-label="Cerrar">✕</button></div>'+
                     '<div class="nh-mapa"><div id="nh-mapa-el"></div><div class="nh-pin-fijo" aria-hidden="true">'+NH_SVG_PIN+'</div></div>'+
                     '<div class="nh-calle"><span class="ic" aria-hidden="true">📍</span><div><b id="nh-calle-t">Buscando…</b><span id="nh-calle-s">Riobamba</span></div></div>'+
-                    '<button type="button" class="nh-aqui" onclick="nhUbicGPS()">📍 Usar mi ubicación actual</button>'+
+                    '<button type="button" class="nh-aqui" onclick="nhUbicGPS()">Usar mi ubicación actual</button>'+
                     '<button class="nh-btn" id="nh-ubic-ok" onclick="nhUbicOk()">'+esc(o.boton||'Confirmar esta ubicación')+'</button>'+
                 '</div>';
             document.body.appendChild(w); document.body.classList.add('sheet-locked');
@@ -4219,14 +4581,23 @@
             // NUEVO INICIO (4-oct-2026): el orden de las apps grandes. Arriba, DÓNDE te lo llevamos;
             // luego el buscador, las puertas (Compras/Encomiendas) y las categorías; después la promo
             // que se desliza y los carriles de comida (la comida sigue en la primera pantalla).
-            var h=_promoAppHTML('pwa-bar',window._pwaModo&&!window._activeCat&&!OP_MODE&&window.pwaBarHTML?window.pwaBarHTML():'')+
-                nhHeaderHTML(hasGPS)+(window._activeCat?'':pdPedidoActivoHTML()+nhCarreraActivaHTML())+
-                '<button class="nh-busca" onclick="showSearch()">'+NH_SVG_BUSCA+'<span>'+(searchPrefill?esc(searchPrefill):'Buscar locales o platos')+'</span></button>'+
-                (window._activeCat?'':'<div class="nh-confia">🛵 Todo Riobamba · 💵 Pagas al recibir · ✓ Sin registro</div>'+nhPuertasHTML());
+            // [6-dic-2026] APP LIMPIA: inicio = cabecera azul (dirección + buscador) → cuadros de servicios → banner →
+            // «Los más pedidos» → tema del día → todos los locales. Las categorías viven en la pantalla «Restaurantes».
+            var modoRest=!!window._modoRest, enCat=!!window._activeCat, esInicio=!modoRest&&!enCat;
+            var buscaH='<button class="nh-busca" onclick="showSearch()">'+NH_SVG_BUSCA+'<span>'+(searchPrefill?esc(searchPrefill):'Buscar locales o platos')+'</span></button>';
+            var h=_promoAppHTML('pwa-bar',window._pwaModo&&esInicio&&!OP_MODE&&window.pwaBarHTML?window.pwaBarHTML():'');
+            if(esInicio){
+                h+='<div class="dw-head">'+nhHeaderHTML(hasGPS)+buscaH+'</div>'+pdPedidoActivoHTML()+nhCarreraActivaHTML()+dwTilesHTML();
+            } else {
+                var _cmH=enCat?CAT_MAP_V2[window._activeCat]:null;
+                var _subH=enCat?(window._catLoading?'Buscando…':(window._activeCat==='almuerzo'?rests.length+' menú'+(rests.length===1?'':'s')+' de hoy':rests.length+' local'+(rests.length===1?'':'es'))):'';
+                h+=dwBarraWebHTML()+dwSubHeadHTML(enCat?_cmH.label:'Restaurantes',_subH)+buscaH;
+            }
 
             // Chips de categoría. Mundial: 'partido' solo aparece en período.
             // En horario de almuerzo (12-15h) el chip 🍱 Almuerzo va PRIMERO (al mediodía la gente busca almuerzo, no promos).
             // [28-oct-2026] y solo si hoy llegó algún menú del día (sin menús, el chip abría una ventana vacía o ajena).
+            if(modoRest){
             h+='<div class="cat-chips-wrap"><div class="cat-chips-scroll">';
             var _almAbierta=ventanaAlmuerzosAbierta();
             var _catKeysHome=_almAbierta?['almuerzo'].concat(CAT_KEYS_V2.filter(function(k){return k!=='almuerzo';})):CAT_KEYS_V2;
@@ -4236,29 +4607,22 @@
                 var c=CAT_MAP_V2[k];
                 var active=window._activeCat===k;
                 h+='<button class="cat-chip'+(active?' active':'')+'" onclick="toggleCategoryV2(\''+k+'\')">'+
-                    '<span class="cat-chip-icon">'+nhIconoCat(k,c.icon)+'</span>'+
+                    '<span class="cat-chip-icon">'+dwCatIcono(k)+'</span>'+
                     '<span>'+c.label+'</span>'+
                 '</button>';
             });
             h+='</div></div>';
-
-            // Promo grande que se desliza + carriles de comida (solo el inicio sin filtro)
-            if(!window._activeCat){
-                h+=nhPromosHTML();
-                // 12-15h con menús del día: la tira «🍱 Almuerzos de hoy» va en lugar del carril «Hora de almuerzo»
-                h+=nhAlmuerzosHoyHTML()||renderHomeCtxRail('momento'); // HOME VIVA: lo de AHORA (☕ mañana · 🍱 almuerzo · 🧁 tarde · 🌙 noche)
-                h+=renderHomeFoodRail();         // 🔥 Los más pedidos (ventas reales)
-                h+=renderHomeCtxRail('tema');    // HOME VIVA: tema del día (🍕 martes de pizza, 🍗 jueves de alitas…)
             }
 
-            // Banner filtro activo
+            // Banner que se desliza + carriles de comida (solo el inicio). El almuerzo ya está en su cuadro con «N hoy».
+            if(esInicio){
+                h+=nhPromosHTML();
+                h+=renderHomeFoodRail();         // Los más pedidos (ventas reales)
+                h+=renderHomeCtxRail('tema');    // HOME VIVA: tema del día (la lámina «Hoy …» del banner baja hasta aquí)
+            }
+
+            // Categoría activa: el nombre y la cuenta ya van en la cabecera
             if(window._activeCat){
-                var cm=CAT_MAP_V2[window._activeCat];
-                var bannerCount=window._catLoading?'…buscando':(window._activeCat==='almuerzo'?rests.length+' menú'+(rests.length===1?'':'s')+' de hoy':rests.length+' restaurante'+(rests.length===1?'':'s'));
-                h+='<div class="filter-banner-v2">'+
-                    '<span>'+cm.icon+' '+cm.label+' · '+bannerCount+'</span>'+
-                    '<button onclick="toggleCategoryV2(\''+window._activeCat+'\')" aria-label="Quitar filtro">✕</button>'+
-                '</div>';
                 // V2.8: Aviso fuera de horario de almuerzo
                 if(window._activeCat==='almuerzo'&&!isAlmuerzoHour()){
                     h+='<div class="loc-missing-banner" style="margin:0 14px 10px">'+
@@ -4275,13 +4639,13 @@
             if(window._activeCat&&!window._catLoading){
                 var _cmRail=CAT_MAP_V2[window._activeCat];
                 var _railCat=(window._catPlatesCache||{})[window._activeCat];
-                if(_cmRail&&_railCat&&_railCat.length) h+=renderCtxPhotoRail(_railCat,_cmRail.icon+' '+_cmRail.label,'📸 con foto · toca para agregar');
+                if(_cmRail&&_railCat&&_railCat.length) h+=renderCtxPhotoRail(_railCat,'Platos con foto','Toca + para agregar');
             }
 
             // [4-oct-2026] La tarjeta "Pon tu ubicación" se fue: la ubicación se elige arriba ("Entregar en ▾").
             // Los filtros (antes aquí) ahora van pegados a la lista "Todos los locales".
             var sortBarH='<div class="sort-bar nh-filtros">'+
-                pillBtn('recomendado','✨ Recomendado',false)+(hasGPS?pillBtn('distancia','📍 Más cerca',false):'<button class="pill-gps" onclick="pedirUbicacionInicio()">📍 Más cerca</button>')+pillBtn('precio','💰 Menor precio',false)+pillBtn('delivery','🛵 Envío más barato',false)+
+                pillBtn('recomendado','Recomendado',false)+(hasGPS?pillBtn('distancia','Más cerca',false):'<button class="pill pill-gps" onclick="pedirUbicacionInicio()">'+dwI('pin')+' Más cerca</button>')+pillBtn('precio','Menor precio',false)+pillBtn('delivery','Envío más barato',false)+
             '</div>';
 
             // V3.0: Skeleton mientras carga categoría (skeletons en grilla 3 para consistencia)
@@ -4343,7 +4707,7 @@
                     var aliadosDestacados=dailyShuffle(homeBy.socios.filter(function(r){return r.tipo_acuerdo==='aliado'}));
                     // CERRADOS al final (de noche era un mar de "CERRADO" arriba)
                     aliadosDestacados.sort(function(a,b){var sa=isRestOpen(a.horario),sb=isRestOpen(b.horario);var va=sa===true?0:sa===null?1:2,vb=sb===true?0:sb===null?1:2;return (va-vb)||((esDestacado(b)?1:0)-(esDestacado(a)?1:0));});
-                    if(aliadosDestacados.length>=4) h+=nhLogosHTML(aliadosDestacados);
+                    // [6-dic] «Nuestros locales» (logos) se fue: repetía la lista de abajo.
                     h+='<div class="nh-sec" id="nh-todos"><b>'+(hasGPS?'Cerca de ti':'Todos los locales')+'</b><span>'+homeBy.socios.length+'</span></div>';
                     h+=sortBarH;
                     if(homeBy.socios.length){
@@ -4378,6 +4742,23 @@
         // ── RESTAURANT VIEW ──
         function catSlug(cat){return (cat||'').toString().toLowerCase().replace(/[^a-z0-9áéíóúñ]+/g,'-').replace(/^-+|-+$/g,'')||'general'}
 
+        window.dwFiltrarMenu=function(q){
+            q=removeAccents(String(q||'').toLowerCase().trim());
+            var cards=document.querySelectorAll('#app .menu-section .prod-card'),vis=0;
+            for(var i=0;i<cards.length;i++){
+                var ok=!q||removeAccents((cards[i].textContent||'').toLowerCase()).indexOf(q)!==-1;
+                cards[i].style.display=ok?'':'none'; if(ok) vis++;
+            }
+            // Título de categoría: se oculta si ninguno de sus platos (hasta el próximo título) quedó visible
+            var labels=document.querySelectorAll('#app .menu-section .cat-label');
+            for(var j=0;j<labels.length;j++){
+                var n=labels[j].nextElementSibling,alguno=false;
+                while(n&&!n.classList.contains('cat-label')){ if(n.classList.contains('prod-card')&&n.style.display!=='none'){alguno=true;break;} n=n.nextElementSibling; }
+                labels[j].style.display=(!q||alguno)?'':'none';
+            }
+            var ds=document.querySelectorAll('#app .destacados'); for(var k=0;k<ds.length;k++) ds[k].style.display=q?'none':'';
+            var v=document.getElementById('dw-mq-vacio'); if(v) v.style.display=(q&&!vis)?'':'none';
+        };
         window.scrollToCat=function(slug){
             var el=document.getElementById('cat-'+slug);
             if(!el)return;
@@ -4447,8 +4828,8 @@
                         (hasImgLoad?'':'<span class="rest-detail-photo-fallback">'+getEmoji(r.nombre)+'</span>')+
                     '</div>'+
                     '<div class="rest-detail-nav">'+
-                        '<button class="btn-back" onclick="history.back()">←</button>'+
-                        '<button class="btn-cart'+(window._cart.length?' has-items':'')+'" onclick="showCart()">🛒</button>'+
+                        '<button class="btn-back" onclick="history.back()" aria-label="Volver">'+dwI('atras')+'</button>'+
+                        dwCarritoBtn()+
                     '</div>'+
                     '<div class="rest-detail-card">'+
                         '<div class="rest-detail-info">'+
@@ -4529,24 +4910,23 @@
             var hasImg=!!_heroFoto;
             var heroBg=hasImg?'background-image:url('+esc(thumb(_heroFoto,1080))+')':'';
             var deliveryPrice=parsePrice(r.precio_delivery);
-            var deliveryPill=window._clientGPS
-                ?(deliveryPrice>0
-                    ?'<span class="rest-pill is-neutral"><span>🛵</span> Envío $'+deliveryPrice.toFixed(2)+'</span>'
-                    :'<span class="rest-pill"><span>🛵</span> Envío gratis</span>')
-                :'<span class="rest-pill is-neutral"><span>🛵</span> Envío desde $1.30</span>';
-            var distPill=r.distancia_km?'<span class="rest-pill is-neutral"><span>📍</span> '+r.distancia_km+' km</span>':'';
+            var _envioTxt=window._clientGPS
+                ?(deliveryPrice>0?'Envío $'+deliveryPrice.toFixed(2):'Envío gratis')
+                :'Envío desde $'+Number(r2(precioEnvioCliente(0,servicioRest(r))+corrimientoWeb(r))).toFixed(2);
+            var deliveryPill='<span>'+dwI('moto')+_envioTxt+'</span>';
+            var distPill=r.distancia_km?'<span>'+dwI('pin')+r.distancia_km+' km</span>':'';
             // GUARDA: "Precio del local" SOLO aliado real (nunca cliente_paga, que lleva markup oculto).
-            var precioLocalPill=(r.tipo_acuerdo==='aliado'&&(Number(r.markup_pct)||0)===0)?'<span class="rest-pill rest-pill-aliado">✓ Mismo precio que en el local</span>':'';
+            var precioLocalPill=(r.tipo_acuerdo==='aliado'&&(Number(r.markup_pct)||0)===0)?'<span class="dw-ok">'+dwI('check')+'Mismo precio que en el local</span>':'';
             // Envío $1 (socios cercanos, día de promo, con GPS para verificar cercanía).
             var _esSocio=(r.tipo_acuerdo==='aliado'||r.tipo_acuerdo==='cliente_paga');
-            var envio1Pill=(promoEnvioDiaActivo()&&_esSocio&&window._clientGPS&&deliveryPrice>0&&deliveryPrice<=2.005)?'<span class="rest-pill rest-pill-envio1">🛵 Envío $1 (desde $10)</span>':'';
-            var h='<div class="rest-detail-header" style="--rest-color:'+color+'40">'+
+            var envio1Pill=(promoEnvioDiaActivo()&&_esSocio&&window._clientGPS&&deliveryPrice>0&&deliveryPrice<=2.005)?'<span class="dw-ok">Envío $1 (desde $10)</span>':'';
+            var h=dwBarraWebHTML()+'<div class="rest-detail-header" style="--rest-color:'+color+'40">'+
                 '<div class="rest-detail-photo" style="'+heroBg+(hasImg?'':';background-color:'+color+'22')+'">'+
                     (hasImg?'':'<span class="rest-detail-photo-fallback">'+getEmoji(r.nombre)+'</span>')+
                 '</div>'+
                 '<div class="rest-detail-nav">'+
-                    '<button class="btn-back" onclick="history.back()">←</button>'+
-                    '<button class="btn-cart'+(window._cart.length?' has-items':'')+'" onclick="showCart()">🛒'+(window._cart.length?' '+cartTotals().items:'')+'</button>'+
+                    '<button class="btn-back" onclick="history.back()" aria-label="Volver">'+dwI('atras')+'</button>'+
+                    dwCarritoBtn()+
                 '</div>'+
                 '<div class="rest-detail-card">'+
                     '<div class="rest-detail-info">'+
@@ -4555,16 +4935,14 @@
                         '</div>'+
                         '<div style="flex:1;min-width:0">'+
                             '<div class="rest-detail-name">'+esc(r.nombre)+openBadge(r.horario)+'</div>'+
-                            (r.categoria?'<div class="rest-meta">'+esc(r.categoria)+(r.distancia_km?' · 📍 '+r.distancia_km+' km':'')+'</div>':(r.distancia_km?'<div class="rest-meta">📍 '+r.distancia_km+' km</div>':''))+
+                            '<div class="rest-meta">'+esc(r.categoria?r.categoria+' · ':'')+prods.length+' platos</div>'+
                         '</div>'+
                     '</div>'+
-                    '<div class="rest-pills">'+
-                        precioLocalPill+
-                        '<span class="rest-pill"><span>⚡</span> '+(r.tiempo_estimado_min||25)+' min</span>'+
-                        deliveryPill+
-                        envio1Pill+
-                        '<span class="rest-pill is-rating"><span>🍽</span> '+prods.length+' platos</span>'+
+                    '<div class="dw-rmeta">'+
+                        '<span>'+dwI('reloj')+(r.tiempo_estimado_min||25)+' min</span>'+
+                        deliveryPill+distPill+
                     '</div>'+
+                    ((precioLocalPill||envio1Pill)?'<div class="dw-rmeta dw-rmeta-ok">'+precioLocalPill+envio1Pill+'</div>':'')+
                 '</div>'+
             '</div>'+
             // Antes de que arme el pedido: si el local no tiene convenio, el precio es referencial.
@@ -4618,8 +4996,8 @@
                 var _destPopular=_ventasPlato(destacados[0].nombre)>0;
                 h+='<section class="destacados">'+
                     '<div class="destacados-head">'+
-                        '<span class="destacados-title">'+(_destPopular?'🔥 Los más pedidos aquí':'✨ Destacados')+'</span>'+
-                        '<span class="destacados-sub">Del menú</span>'+
+                        '<span class="destacados-title">'+(_destPopular?'Lo más pedido':'Destacados')+'</span>'+
+
                     '</div>'+
                     '<div class="destacados-scroll">';
                 destacados.forEach(function(p){
@@ -4678,7 +5056,7 @@
             // ── Barra sticky: back + tabs de categoría (scroll-spy) ──
             var hasMultipleCats=showCat&&cats.length>=2;
             h+='<div class="cat-tabs-wrap">'+
-                '<button class="cat-tabs-back" onclick="history.back()" aria-label="Volver">←</button>';
+                '<button class="cat-tabs-back" onclick="history.back()" aria-label="Volver">'+dwI('atras')+'</button>';
             if(hasMultipleCats){
                 h+='<div class="cat-tabs" id="cat-tabs">';
                 cats.forEach(function(cat,i){
@@ -4693,11 +5071,14 @@
             // V2.1: Banner del filtro activo (si lo hay)
             if(filterLabel&&prods.length<allProds.length){
                 h+='<div class="rest-filter-banner">'+
-                    '<div class="rest-filter-banner-text">🔎 Mostrando <strong>'+prods.length+'</strong> plato'+(prods.length===1?'':'s')+' con '+filterLabel+'</div>'+
+                    '<div class="rest-filter-banner-text">Mostrando <strong>'+prods.length+'</strong> plato'+(prods.length===1?'':'s')+' con '+filterLabel+'</div>'+
                     '<button onclick="clearRestFilter()">Ver todo el menú</button>'+
                 '</div>';
             }
-            h+='<div class="menu-count">MENU · '+prods.length+' PLATOS'+(filterLabel&&prods.length<allProds.length?' (de '+allProds.length+')':'')+'</div>';
+            // Buscador DENTRO del menú (como PedidosYa): filtra los platos que ya están en pantalla, sin pedir nada al servidor.
+            if(prods.length>=8) h+='<div class="dw-msearch">'+dwI('busca')+'<input id="dw-mq" type="search" placeholder="Buscar en el menú de '+esc(r.nombre)+'" oninput="dwFiltrarMenu(this.value)" autocomplete="off"></div>'+
+                '<div class="dw-mq-vacio" id="dw-mq-vacio" style="display:none">No hay platos con ese nombre en este local.</div>';
+            h+='<div class="menu-count">Menú · '+prods.length+' platos'+(filterLabel&&prods.length<allProds.length?' (de '+allProds.length+')':'')+'</div>';
             h+='<div class="menu-section">';
 
             cats.forEach(function(cat){
@@ -4831,9 +5212,9 @@
             syncHistory();
             var q=(prefill!=null?prefill:(sessionData.busqueda_texto||'')).trim();
             var h='<div class="search-header-v2">'+
-                '<button class="btn-back" onclick="history.back()" aria-label="Volver">←</button>'+
+                '<button class="btn-back" onclick="history.back()" aria-label="Volver">'+dwI('atras')+'</button>'+
                 '<div class="search-input-wrap">'+
-                    '<span class="search-input-wrap-icon">🔍</span>'+
+                    '<span class="search-input-wrap-icon">'+dwI('busca')+'</span>'+
                     '<input class="search-input" id="search-input" type="search" placeholder="Platos o restaurantes…" autocomplete="off" />'+
                     '<button class="search-clear" id="search-clear" onclick="clearSearchInput()" aria-label="Limpiar">✕</button>'+
                 '</div>'+
@@ -4886,7 +5267,7 @@
             // Gancho de valor en la pantalla de búsqueda vacía (antes no tenía nada)
             html+='<div class="aliados-banner">'+(promoEnvioDiaActivo()
                 ? '🛵 Hoy es '+nombreDiaPromo()+' de envío a $1 — en aliados cercanos, pedidos desde $10 (Lun-Mié)'
-                : '⭐ En aliados pagas el mismo precio del local')+'</div>';
+                : 'En aliados pagas el mismo precio del local')+'</div>';
             if(recent.length){
                 html+='<div class="search-section-title-v2">🕒 Recientes</div>';
                 html+='<div class="chip-row">';
@@ -4895,7 +5276,7 @@
                 });
                 html+='</div>';
             }
-            html+='<div class="search-section-title-v2">✨ Sugerencias</div>';
+            html+='<div class="search-section-title-v2">Sugerencias</div>';
             html+='<div class="chip-row">';
             SEARCH_SUGGESTIONS.forEach(function(s){
                 html+='<button class="chip-btn" onclick="runSearchFromChip(\''+jsEsc(s)+'\')">'+esc(s)+'</button>';
@@ -5225,7 +5606,7 @@
             var covers=(window._fotoRest&&window._fotoRest[r.id])||null;
             if(covers&&!covers.length) covers=null;
             var cover=covers?covers[0]:null;
-            var perksH=(isAliado?'<div class="grid3-aliado-perks">'+((Number(r.markup_pct)||0)===0?'<span class="grid3-pl">✓ Mismo precio en el local</span>':'')+((promoEnvioDiaActivo()&&window._clientGPS&&r.precio_delivery&&r.precio_delivery<=2.005)?'<span class="grid3-envio1">🛵 Envío $1</span>':'')+'</div>':'');
+            var perksH=(isAliado?'<div class="grid3-aliado-perks">'+((Number(r.markup_pct)||0)===0?'<span class="grid3-pl">'+dwI('check')+'Precio del local</span>':'')+((promoEnvioDiaActivo()&&window._clientGPS&&r.precio_delivery&&r.precio_delivery<=2.005)?'<span class="grid3-envio1">Envío $1</span>':'')+'</div>':'');
             if(cover){
                 // [4-oct-2026] Tarjeta estilo apps grandes: foto 2:1 que se desliza con el dedo, logo + nombre,
                 // "30–45 min · Envío $1.30 · categoría" y "Precio del local" en verde. Sin el sello amarillo "Aliado"
@@ -5234,25 +5615,25 @@
                 // Solo la 1ª foto de las 2 primeras tarjetas carga al abrir; las demás cuando se acercan a la pantalla
                 // (antes del 4-oct-noche cargaban ~34 fotos de golpe y la web se sentía lenta).
                 fotos.forEach(function(cv,i){fotosH+='<img src="'+esc(thumb(cv,720))+'" alt="'+(i===0?esc(r.nombre):'')+'"'+((i||idx>1)?' loading="lazy"':'')+' decoding="async" onerror="this.remove()">';});
-                var chipH=esDestacado(r)?'<span class="rc2-chip rc2-dest">★ Destacado</span>'
-                    :r.top_semana?'<span class="rc2-chip">🔥 Top semana</span>'
-                    :((promoEnvioDiaActivo()&&window._clientGPS&&r.precio_delivery&&r.precio_delivery<=2.005)?'<span class="rc2-chip">🛵 Envío $1 hoy</span>':'');
-                var plH=(isAliado&&(Number(r.markup_pct)||0)===0)?'<span class="rc2-pl">✓ Precio del local</span>':'';
+                var chipH=esDestacado(r)?'<span class="rc2-chip rc2-dest">Destacado</span>'
+                    :r.top_semana?'<span class="rc2-chip">Top de la semana</span>'
+                    :((promoEnvioDiaActivo()&&window._clientGPS&&r.precio_delivery&&r.precio_delivery<=2.005)?'<span class="rc2-chip">Envío $1 hoy</span>':'');
+                var plH=(isAliado&&(Number(r.markup_pct)||0)===0)?'<span class="dw-pl">'+dwI('check')+'Precio del local</span>':'';
                 return '<div class="grid3-card rc2'+(cerr?' cerrado':'')+'" onclick="'+openCmd+'">'+
                     '<div class="grid3-top">'+
                         '<div class="rc2-fotos"'+(fotos.length>1?' onscroll="nhRc2Dots(this)"':'')+'>'+fotosH+'</div>'+
                         (fotos.length>1?'<div class="rc2-dots">'+fotos.map(function(x,i){return '<i'+(i===0?' class="on"':'')+'></i>';}).join('')+'</div>':'')+
-                        chipH+
+                        chipH+plH+
                         feeBadge+
                         (cerr?'<span class="grid3-closed">'+(proximaApertura(r.horario)?'Abre '+proximaApertura(r.horario):'Cerrado')+'</span>':'')+
                     '</div>'+
                     '<div class="rc2-body">'+
                         (r.logo_url?'<img class="rc2-logo" src="'+esc(r.logo_url)+'" alt="" loading="lazy" onerror="this.remove()">':'')+
                         '<div class="rc2-txt">'+
-                            '<div class="grid3-name">'+(isAliado?'⭐ ':'')+esc(r.nombre)+'</div>'+
+                            '<div class="grid3-name">'+esc(r.nombre)+'</div>'+
                             sucursalHTML(r)+
                             '<div class="rc2-meta">'+metaBits.join(' · ')+(cat?' · '+cat:'')+'</div>'+
-                            '<div class="rc2-perks">'+plH+_destPromoH(r)+_freshChips(r)+'</div>'+
+                            '<div class="rc2-perks">'+_destPromoH(r)+_freshChips(r)+'</div>'+
                         '</div>'+
                     '</div>'+
                 '</div>';
@@ -5264,7 +5645,7 @@
             return '<div class="grid3-row" onclick="'+openCmd+'"'+(isOpen===false?' style="opacity:0.55"':'')+'>'+
                 logoH+
                 '<div class="grid3-row-body">'+
-                    '<div class="grid3-name" style="-webkit-line-clamp:1">'+(isAliado?'⭐ ':'')+esc(r.nombre)+'</div>'+
+                    '<div class="grid3-name" style="-webkit-line-clamp:1">'+esc(r.nombre)+'</div>'+
                     (esDestacado(r)?'<div class="dest-fila"><span class="dest-chip">★ Destacado</span>'+_destPromoH(r)+'</div>':'')+
                     (isOpen===false
                         ?'<div class="grid3-meta">'+(proximaApertura(r.horario)?'Cerrado · abre '+proximaApertura(r.horario):'Cerrado')+'</div>'
@@ -5546,8 +5927,8 @@
             var t=cartTotals();
             var _sheetBody=document.getElementById('cart-sheet-body');
             if(!window._cart.length){
-                _sheetBody.innerHTML='<div class="cart-header"><button class="btn-back" onclick="history.back()">←</button><span class="cart-header-title">Mi pedido</span></div>'+
-                    '<div class="state-container"><div class="empty-icon">🛒</div><div class="state-title">Tu carrito esta vacio</div><button class="btn btn-accent" style="margin-top:20px;width:auto;padding:12px 28px" onclick="closeCart();renderHome()">Ver restaurantes</button></div>';
+                _sheetBody.innerHTML='<div class="cart-header"><button class="btn-back" onclick="history.back()" aria-label="Volver">'+dwI('atras')+'</button><span class="cart-header-title">Mi pedido</span></div>'+
+                    '<div class="state-container"><div class="empty-icon">'+dwI('bolsa')+'</div><div class="state-title">Tu carrito esta vacio</div><button class="btn btn-accent" style="margin-top:20px;width:auto;padding:12px 28px" onclick="closeCart();renderHome()">Ver restaurantes</button></div>';
                 var _f0=document.getElementById('cart-sheet-foot'); if(_f0) _f0.innerHTML=''; // sin pie en carrito vacío
                 _openCartSheet();
                 return;
@@ -5555,9 +5936,9 @@
             var byRest={};
             window._cart.forEach(function(c){if(!byRest[c.restaurante])byRest[c.restaurante]=[];byRest[c.restaurante].push(c)});
 
-            var h='<div class="cart-header"><button class="btn-back" onclick="history.back()">←</button><span class="cart-header-title">Mi pedido</span><span class="cart-header-count">'+t.items+' '+(t.items===1?'item':'items')+'</span></div>';
+            var h='<div class="cart-header"><button class="btn-back" onclick="history.back()" aria-label="Volver">'+dwI('atras')+'</button><span class="cart-header-title">Mi pedido</span><span class="cart-header-count">'+t.items+' '+(t.items===1?'item':'items')+'</span></div>';
             h+='<div style="padding:16px;padding-bottom:40px">';
-            if(OP_MODE) h+='<div style="background:#1d1d1f;color:#E8431A;font-weight:700;padding:9px 14px;border-radius:10px;margin-bottom:14px;font-size:0.88rem">🎧 Modo centralista</div>';
+            if(OP_MODE) h+='<div style="background:#1d1d1f;color:#E8431A;font-weight:700;padding:9px 14px;border-radius:10px;margin-bottom:14px;font-size:0.88rem">Modo centralista</div>';
 
             Object.keys(byRest).forEach(function(rest){
                 h+='<div class="cart-rest-label">'+esc(rest)+'</div>';
@@ -5566,9 +5947,9 @@
                     if(c.wingsChoices){
                         var totalConEnvase=(parsePrice(c.precio)+parsePrice(c.cargo_envase));
                         h+='<div class="cart-item" style="flex-wrap:wrap">'+
-                            (c.foto_url?'<div class="cart-item-emoji" style="padding:0"><img src="'+esc(thumb(c.foto_url,300))+'" alt="'+esc(c.nombre)+'" style="width:100%;height:100%;object-fit:cover" loading="lazy" onerror="this.parentNode.innerHTML=\'🍗\'"></div>':'<div class="cart-item-emoji">🍗</div>')+
+                            (c.foto_url?'<div class="cart-item-emoji" style="padding:0"><img src="'+esc(thumb(c.foto_url,300))+'" alt="'+esc(c.nombre)+'" style="width:100%;height:100%;object-fit:cover" loading="lazy" onerror="this.parentNode.innerHTML=\'\'"></div>':'<div class="cart-item-emoji"></div>')+
                             '<div style="flex:1"><div style="font-weight:800;font-size:0.88rem">'+esc(c.nombre)+'</div>'+
-                                '<div class="almuerzo-choices">'+((c.wingsChoices[0]&&c.wingsChoices[0].items)?'':'🌶️ ')+esc(wingsChoicesStr(c.wingsChoices))+'</div>'+
+                                '<div class="almuerzo-choices">'+((c.wingsChoices[0]&&c.wingsChoices[0].items)?'':'')+esc(wingsChoicesStr(c.wingsChoices))+'</div>'+
                                 (parsePrice(c.cargo_envase)>0?'<div style="color:var(--gris);font-size:0.72rem;margin-top:2px">$'+parsePrice(c.precio).toFixed(2)+' + envase $'+parsePrice(c.cargo_envase).toFixed(2)+'</div>':'')+
                                 '<div style="color:var(--acc);font-weight:900;font-size:1rem;margin-top:2px">$'+totalConEnvase.toFixed(2)+'</div>'+
                             '</div>'+
@@ -5582,7 +5963,7 @@
                             if(c.almuerzoChoices[cat]) choicesH+='<div>'+almTitleIcon((c.almuerzoTitulos||{})[cat]||null,cat)+' '+c.almuerzoChoices[cat]+'</div>';
                         });
                         h+='<div class="cart-item" style="flex-wrap:wrap">'+
-                            (c.foto_url?'<div class="cart-item-emoji" style="padding:0"><img src="'+esc(thumb(c.foto_url,300))+'" alt="'+esc(c.nombre)+'" style="width:100%;height:100%;object-fit:cover" loading="lazy" onerror="this.parentNode.innerHTML=\'🍱\'"></div>':'<div class="cart-item-emoji">🍱</div>')+
+                            (c.foto_url?'<div class="cart-item-emoji" style="padding:0"><img src="'+esc(thumb(c.foto_url,300))+'" alt="'+esc(c.nombre)+'" style="width:100%;height:100%;object-fit:cover" loading="lazy" onerror="this.parentNode.innerHTML=\'\'"></div>':'<div class="cart-item-emoji"></div>')+
                             '<div style="flex:1"><div style="font-weight:800;font-size:0.88rem">'+esc(c.nombre)+'</div>'+
                                 '<div class="almuerzo-choices">'+choicesH+'</div>'+
                                 (parsePrice(c.cargo_envase)>0?'<div style="color:var(--gris);font-size:0.72rem;margin-top:2px">$'+parsePrice(c.precio).toFixed(2)+' + envase $'+parsePrice(c.cargo_envase).toFixed(2)+'</div>':'<div style="color:var(--gris);font-size:0.72rem;margin-top:2px">$'+c.precio.toFixed(2)+' c/u</div>')+
@@ -5602,7 +5983,7 @@
                                 '<span class="qty-num">'+c.qty+'</span>'+
                                 '<button class="btn-qty btn-qty-plus" onclick="addCart(\''+jsEsc(c.restaurante)+'\',\''+jsEsc(c.nombre)+'\','+c.precio+','+c.delivery+',\''+jsEsc(c.foto_url||'')+'\','+(c.cargo_envase||0)+','+(c.precio_regular||0)+','+(c.precio_base||0)+')">+</button>'+
                             '</div>'+
-                            '<div class="cart-nota-wrap"><span class="cart-nota-icon">✏️</span><input type="text" class="cart-nota-input" placeholder="Notas: sin cebolla, extra salsa..." value="'+esc(c.nota||'')+'" onchange="updateNota('+cartIdx+',this.value)" oninput="updateNota('+cartIdx+',this.value)"></div>'+
+                            '<div class="cart-nota-wrap"><span class="cart-nota-icon">'+dwI('lapiz')+'</span><input type="text" class="cart-nota-input" placeholder="Notas: sin cebolla, extra salsa..." value="'+esc(c.nota||'')+'" onchange="updateNota('+cartIdx+',this.value)" oninput="updateNota('+cartIdx+',this.value)"></div>'+
                         '</div>';
                     }
                 });
@@ -5612,19 +5993,19 @@
             var totalSinDelivery=t.subtotal+t.serviceFee+t.envases;
             var totalPagar=(window._clientGPS?t.total:totalSinDelivery);
             h+='<div class="cart-summary-box">'+
-                '<div class="cart-summary-title">🧾 Tu pedido</div>'+
+                '<div class="cart-summary-title">Tu pedido</div>'+
                 '<div class="cart-row"><span class="cart-row-label">Subtotal</span><span class="cart-row-val">'+(t.subtotalRegular>t.subtotal?'<span class="precio-tachado">$'+t.subtotalRegular.toFixed(2)+'</span> ':'')+'$'+t.subtotal.toFixed(2)+'</span></div>'+
-                (t.subtotalRegular>t.subtotal?'<div class="cart-row cart-row-ahorro"><span class="cart-row-label">🎉 Ahorras</span><span class="cart-row-val">-$'+(t.subtotalRegular-t.subtotal).toFixed(2)+'</span></div>':'')+
+                (t.subtotalRegular>t.subtotal?'<div class="cart-row cart-row-ahorro"><span class="cart-row-label">Ahorras</span><span class="cart-row-val">-$'+(t.subtotalRegular-t.subtotal).toFixed(2)+'</span></div>':'')+
                 (t.envases>0?'<div class="cart-row"><span class="cart-row-label">Envases</span><span class="cart-row-val">$'+t.envases.toFixed(2)+'</span></div>':'')+
                 (t.serviceFee>0?'<div class="cart-row"><span class="cart-row-label" style="display:inline-flex;align-items:center;gap:6px">Servicio DEWAN <span onclick="openServiceFeeInfo()" style="cursor:pointer;color:var(--gris);font-size:0.85rem;width:18px;height:18px;border-radius:50%;border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;line-height:1">ⓘ</span></span><span class="cart-row-val">$'+t.serviceFee.toFixed(2)+'</span></div>':'')+
-                (window._clientGPS?'<div class="cart-row"><span class="cart-row-label">Envío'+(t.promoEnvio?' <span class="promo-envio-badge">🔥 Lun-Mié</span>':'')+'</span><span class="cart-row-val">'+(t.promoEnvio?'<span class="precio-tachado">$'+t.deliveryFull.toFixed(2)+'</span> ':'')+'$'+(t.promoEnvio?t.delivery:Math.max(0,t.delivery-t.recargoServicio)).toFixed(2)+'</span></div>':'')+
+                (window._clientGPS?'<div class="cart-row"><span class="cart-row-label">Envío'+(t.promoEnvio?' <span class="promo-envio-badge">Lun-Mié</span>':'')+'</span><span class="cart-row-val">'+(t.promoEnvio?'<span class="precio-tachado">$'+t.deliveryFull.toFixed(2)+'</span> ':'')+'$'+(t.promoEnvio?t.delivery:Math.max(0,t.delivery-t.recargoServicio)).toFixed(2)+'</span></div>':'')+
                 // El +$0.75 de los locales sin convenio iba escondido dentro del envio:
                 // el cliente veia un envio mas caro sin saber por que.
                 (window._clientGPS&&t.recargoServicio>0&&!t.promoEnvio?'<div class="cart-row"><span class="cart-row-label">'+(t.recargoSinConvenio>=t.recargoServicio-0.001?'Servicio (local sin convenio)':'Servicio DEWAN')+'</span><span class="cart-row-val">$'+t.recargoServicio.toFixed(2)+'</span></div>':'')+
-                (window._clientGPS&&t.premio>0?'<div class="cart-row cart-row-ahorro"><span class="cart-row-label">🎁 Carrera GRATIS (tus sellos)</span><span class="cart-row-val">-$'+t.premio.toFixed(2)+'</span></div>':'')+
-                (window._clientGPS&&t.promoDiaActivo&&t.tieneLocalCercano&&t.subtotal<PROMO_ENVIO.minSubtotal?'<div class="promo-nudge">🔥 Te '+((PROMO_ENVIO.minSubtotal-t.subtotal)>=1?'faltan':'falta')+' $'+(PROMO_ENVIO.minSubtotal-t.subtotal).toFixed(2)+' para envío a $1 (Lun-Mié)</div>':'')+
+                (window._clientGPS&&t.premio>0?'<div class="cart-row cart-row-ahorro"><span class="cart-row-label">Carrera GRATIS (tus sellos)</span><span class="cart-row-val">-$'+t.premio.toFixed(2)+'</span></div>':'')+
+                (window._clientGPS&&t.promoDiaActivo&&t.tieneLocalCercano&&t.subtotal<PROMO_ENVIO.minSubtotal?'<div class="promo-nudge">Te '+((PROMO_ENVIO.minSubtotal-t.subtotal)>=1?'faltan':'falta')+' $'+(PROMO_ENVIO.minSubtotal-t.subtotal).toFixed(2)+' para envío a $1 (Lun-Mié)</div>':'')+
                 '<div class="cart-total-row"><span class="cart-total-label">Pagas</span><span class="cart-total-val">$'+totalPagar.toFixed(2)+'</span></div>'+
-                (window._clientGPS?'':'<div class="cart-total-sub">🛵 Envío desde $1.30 · se confirma con tu ubicación</div>')+
+                (window._clientGPS?'':'<div class="cart-total-sub">Envío desde $'+dwEnvioDesdeCarrito()+' · se confirma con tu ubicación</div>')+
                 // Ultimo aviso antes de confirmar: el total de arriba puede no ser el final.
                 (cartTieneSinConvenio()?avisoSinConvenioHTML(true):'')+
                 (window._modoLluvia?avisoLluviaHTML():'')+
@@ -5632,32 +6013,32 @@
 
             // Ubicación inline — FIX #2: ambas opciones siempre visibles
             h+='<div class="loc-section" id="loc-section">';
-            h+='<div class="loc-title">📍 ¿Dónde te lo llevamos?</div>';
+            h+='<div class="loc-title">¿Dónde te lo llevamos?</div>';
             if(!OP_MODE){
                 // CLIENTE: el GPS es la opción HÉROE (un toque). El mapa = confirmación visual
                 // (ver tus calles) + ajuste del pin; y respaldo si el GPS no agarra.
                 if(window._clientGPS){
                     var _accUI=Number(window._clientGPS.acc)||0;
                     if(window._pinLejosKm&&window._opGpsApplied==='map'){
-                        h+='<div class="loc-gps-ok" style="background:#FEF3C7;border:1px solid #F59E0B;color:#92400E"><span>⚠️ Marcaste el pin a ~'+window._pinLejosKm.toFixed(1)+' km de donde te ubica el GPS. ¿Seguro que ahí es tu casa? Revisa el mapa 👇 o vuelve a usar tu GPS:</span></div>';
-                        h+='<button class="btn-gps-main" style="margin-top:8px" onclick="requestGPSCart()">📍 Usar mi ubicación GPS</button>';
+                        h+='<div class="loc-gps-ok" style="background:#FEF3C7;border:1px solid #F59E0B;color:#92400E"><span>Marcaste el pin a ~'+window._pinLejosKm.toFixed(1)+' km de donde te ubica el GPS. ¿Seguro que ahí es tu casa? Revisa el mapa o vuelve a usar tu GPS:</span></div>';
+                        h+='<button class="btn-gps-main" style="margin-top:8px" onclick="requestGPSCart()">Usar mi ubicación GPS</button>';
                     } else if(ubicRestaurada()){
                         // Punto restaurado de una visita anterior (<2 h): decirlo con claridad (antes decía
                         // "¡Te ubicamos!") y dar la salida de un toque si el cliente está en otro lugar.
-                        h+='<div class="loc-gps-ok" style="background:#FEF3C7;border:1px solid #F59E0B;color:#92400E"><span>🕒 Esta es tu ubicación de hace '+ubicEdadTxt()+'. ¿Sigues ahí? Si estás en otro lugar:</span></div>';
-                        h+='<button class="btn-gps-main" id="btn-gps-cart" style="margin-top:8px" onclick="requestGPSCart()">📍 Usar mi ubicación actual</button>';
+                        h+='<div class="loc-gps-ok" style="background:#FEF3C7;border:1px solid #F59E0B;color:#92400E"><span>Esta es tu ubicación de hace '+ubicEdadTxt()+'. ¿Sigues ahí? Si estás en otro lugar:</span></div>';
+                        h+='<button class="btn-gps-main" id="btn-gps-cart" style="margin-top:8px" onclick="requestGPSCart()">Usar mi ubicación actual</button>';
                         h+='<div class="gps-status" id="gps-status-cart" style="margin-top:6px;text-align:center"></div>';
                         setTimeout(verificarUbicRestaurada,0);
                     } else if(_accUI>150){
-                        h+='<div class="loc-gps-ok" style="background:#FEF3C7;border:1px solid #F59E0B;color:#92400E"><span>⚠️ Tu ubicación es APROXIMADA (±'+accTxt(_accUI)+'). Mueve el pin a tu casa para que el motorizado llegue bien 👇</span></div>';
+                        h+='<div class="loc-gps-ok" style="background:#FEF3C7;border:1px solid #F59E0B;color:#92400E"><span>Tu ubicación es APROXIMADA (±'+accTxt(_accUI)+'). Mueve el pin a tu casa para que el motorizado llegue bien </span></div>';
                     } else {
-                        h+='<div class="loc-gps-ok"><span>✅ ¡Te ubicamos! Mira el mapa: ¿el pin está en tu casa?</span></div>';
+                        h+='<div class="loc-gps-ok"><span>¡Te ubicamos! Mira el mapa: ¿el pin está en tu casa?</span></div>';
                     }
                     h+='<div id="op-map" style="height:240px;border-radius:12px;overflow:hidden;border:1px solid var(--border);margin-top:8px"></div>';
-                    h+='<button type="button" id="op-map-hint" class="op-map-hint-btn" onclick="abrirMapaCarrito(\'ajustar\')" style="font-size:0.78rem;color:var(--gris);font-weight:700;margin-top:2px;text-align:center">👆 Si no está exacto, arrastra el pin a tu casa · <u>o ábrelo en grande</u></button>';
+                    h+='<button type="button" id="op-map-hint" class="op-map-hint-btn" onclick="abrirMapaCarrito(\'ajustar\')" style="font-size:0.78rem;color:var(--gris);font-weight:700;margin-top:2px;text-align:center">Si no está exacto, arrastra el pin a tu casa · <u>o ábrelo en grande</u></button>';
                     var _dmUI=distMinCarrito();
                     if(_dmUI!=null&&_dmUI>4){
-                        h+='<div style="background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;border-radius:10px;padding:8px 12px;margin-top:8px;font-size:0.8rem;font-weight:700;text-align:center">⚠️ Tu entrega queda a ~'+_dmUI.toFixed(1)+' km del local. Revisa que el pin esté en tu casa 👆</div>';
+                        h+='<div style="background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;border-radius:10px;padding:8px 12px;margin-top:8px;font-size:0.8rem;font-weight:700;text-align:center">Tu entrega queda a ~'+_dmUI.toFixed(1)+' km del local. Revisa que el pin esté en tu casa </div>';
                     }
                     h+='<div class="loc-ref-label" style="margin-top:14px">Referencia para el motorizado (opcional)</div>';
                     h+='<input type="text" class="loc-addr-input" id="loc-addr" placeholder="Ej: casa azul, portón negro, 2do piso, junto a..." value="'+esc(window._clientAddr)+'" oninput="window._clientAddr=this.value;guardarUbic()">';
@@ -5665,59 +6046,59 @@
                     // [7-nov] El GPS ya falló (ver requestGPSCart): el mapa pasa a ser lo principal; reintentar queda chico.
                     // [13-nov] Lo principal es el mapa GRANDE (como Uber/Rappi; se abre solo al fallar el GPS). El mapa chico
                     // sigue funcionando igual y el texto de abajo también abre el grande.
-                    h+='<div class="loc-gps-fallo">'+(window._gpsFallo==='permiso'?'📍 Tu celular no nos deja ver tu ubicación. No pasa nada: <b>marca tu casa en el mapa 👇</b>':(window._gpsFallo==='lejos'?'📍 Tu GPS te ubicó fuera de la ciudad. <b>Marca tu casa en el mapa 👇</b>':'📍 No pudimos ver tu ubicación con el GPS. <b>Marca tu casa en el mapa 👇</b>'))+'</div>';
-                    h+='<button type="button" class="btn-mapa-grande principal" id="btn-mapa-grande" onclick="abrirMapaCarrito(\'botón\')">🗺️ Marcar mi casa en el mapa</button>';
+                    h+='<div class="loc-gps-fallo">'+(window._gpsFallo==='permiso'?'Tu celular no nos deja ver tu ubicación. No pasa nada: <b>marca tu casa en el mapa </b>':(window._gpsFallo==='lejos'?'Tu GPS te ubicó fuera de la ciudad. <b>Marca tu casa en el mapa </b>':'No pudimos ver tu ubicación con el GPS. <b>Marca tu casa en el mapa </b>'))+'</div>';
+                    h+='<button type="button" class="btn-mapa-grande principal" id="btn-mapa-grande" onclick="abrirMapaCarrito(\'botón\')">Marcar mi casa en el mapa</button>';
                     h+='<div id="op-map" class="op-map-guia" style="height:240px;border-radius:12px;overflow:hidden"></div>';
-                    h+='<button type="button" id="op-map-hint" class="op-map-hint-btn" onclick="abrirMapaCarrito(\'texto\')" style="font-size:0.84rem;color:var(--cta);font-weight:800;margin-top:2px;text-align:center">👆 Toca tu casa en el mapa · <u>ábrelo en grande</u></button>';
+                    h+='<button type="button" id="op-map-hint" class="op-map-hint-btn" onclick="abrirMapaCarrito(\'texto\')" style="font-size:0.84rem;color:var(--cta);font-weight:800;margin-top:2px;text-align:center">Toca tu casa en el mapa · <u>ábrelo en grande</u></button>';
                     h+='<button type="button" class="gps-reintentar" id="btn-gps-cart" onclick="requestGPSCart()">o vuelve a intentar con el GPS</button>';
                     h+='<div class="gps-status" id="gps-status-cart" style="margin-top:4px;text-align:center"></div>';
                 } else {
-                    h+='<button class="btn-gps-main" id="btn-gps-cart" onclick="requestGPSCart()">📍 Usar mi ubicación</button>';
+                    h+='<button class="btn-gps-main" id="btn-gps-cart" onclick="requestGPSCart()">Usar mi ubicación</button>';
                     h+='<div class="gps-status" id="gps-status-cart" style="margin-top:6px;text-align:center"></div>';
-                    h+='<div style="font-size:0.82rem;color:var(--gris-2);font-weight:700;margin-top:8px;text-align:center;line-height:1.4">👆 Un toque y verás tu casa en el mapa para confirmar 🛵</div>';
+                    h+='<div style="font-size:0.82rem;color:var(--gris-2);font-weight:700;margin-top:8px;text-align:center;line-height:1.4">Un toque y verás tu casa en el mapa para confirmar </div>';
                     h+='<div style="font-size:0.78rem;color:var(--gris-2);font-weight:700;margin:14px 0 6px;text-align:center">¿el GPS no agarra?</div>';
-                    h+='<button type="button" class="btn-mapa-grande" id="btn-mapa-grande" onclick="abrirMapaCarrito(\'botón\')">🗺️ Marcar mi casa en el mapa</button>';
+                    h+='<button type="button" class="btn-mapa-grande" id="btn-mapa-grande" onclick="abrirMapaCarrito(\'botón\')">Marcar mi casa en el mapa</button>';
                     h+='<div id="op-map" style="height:220px;border-radius:12px;overflow:hidden;border:1px solid var(--border)"></div>';
-                    h+='<button type="button" id="op-map-hint" class="op-map-hint-btn" onclick="abrirMapaCarrito(\'texto\')" style="font-size:0.74rem;color:var(--gris);font-weight:600;margin-top:1px;text-align:center">👆 Toca tu casa en el mapa · <u>ábrelo en grande</u></button>';
+                    h+='<button type="button" id="op-map-hint" class="op-map-hint-btn" onclick="abrirMapaCarrito(\'texto\')" style="font-size:0.74rem;color:var(--gris);font-weight:600;margin-top:1px;text-align:center">Toca tu casa en el mapa · <u>ábrelo en grande</u></button>';
                 }
             } else if(window._clientGPS){
-                h+='<div class="loc-gps-ok"><span>✅ Ubicación GPS compartida</span></div>';
+                h+='<div class="loc-gps-ok"><span>Ubicación GPS compartida</span></div>';
                 h+='<div class="loc-ref-label">Agregar referencia (opcional)</div>';
                 h+='<input type="text" class="loc-addr-input" id="loc-addr" placeholder="Ej: edificio azul, 2do piso" value="'+esc(window._clientAddr)+'" oninput="window._clientAddr=this.value;guardarUbic()">';
             } else {
-                h+='<button class="btn-gps-main" id="btn-gps-cart" onclick="requestGPSCart()">📍 Toca aquí para poner tu ubicación</button>';
+                h+='<button class="btn-gps-main" id="btn-gps-cart" onclick="requestGPSCart()">Toca aquí para poner tu ubicación</button>';
                 h+='<div class="gps-status" id="gps-status-cart" style="margin-top:6px"></div>';
-                h+='<div style="font-size:0.78rem;color:var(--gris-2);margin-top:10px;line-height:1.45;text-align:center;font-weight:600">👆 Toca el botón y acepta el permiso. Así calculamos tu envío exacto y el motorizado te encuentra 🛵</div>';
+                h+='<div style="font-size:0.78rem;color:var(--gris-2);margin-top:10px;line-height:1.45;text-align:center;font-weight:600">Toca el botón y acepta el permiso. Así calculamos tu envío exacto y el motorizado te encuentra </div>';
             }
             if(OP_MODE){
                 var opGpsOk=!!(window._clientGPS&&window._opGpsApplied);
-                h+='<div class="loc-ref-label" style="margin-top:14px">📞 WhatsApp del cliente</div>';
+                h+='<div class="loc-ref-label" style="margin-top:14px">WhatsApp del cliente</div>';
                 h+='<input type="tel" class="loc-addr-input" id="op-tel" placeholder="09XXXXXXXX" value="'+esc(window._opTel||'')+'" oninput="window._opTel=this.value;this.style.borderColor=\'\';var oh=document.getElementById(\'op-tel-hint\');if(oh)oh.textContent=\'\'">';
                 h+='<div id="op-tel-hint" style="font-size:0.78rem;color:#ff5a5a;margin-top:5px;font-weight:700"></div>';
-                h+='<div class="loc-ref-label" style="margin-top:12px">📍 Pin del cliente</div>';
+                h+='<div class="loc-ref-label" style="margin-top:12px">Pin del cliente</div>';
                 h+='<input type="text" class="loc-addr-input" id="op-gps" placeholder="Pega link de Maps o lat,lng" value="'+esc(window._opGpsRaw||'')+'" oninput="opParseGPS(this.value,false)" onblur="opParseGPS(this.value,true)">';
                 h+='<div id="op-gps-hint" style="font-size:0.78rem;margin-top:5px;font-weight:700;color:'+(opGpsOk?'var(--green)':'#ff5a5a')+'">'+(opGpsOk?(window._opGpsApplied==='map'?'✓ ubicación marcada en el mapa':'✓ ubicación del cliente cargada'):'')+'</div>';
                 // Mini-mapa clickeable (Leaflet+OSM): la centralista marca el pin a mano (se sabe Riobamba de memoria).
                 // OJO: innerHTML lo destruye en cada render → opInitMap lo recrea (con marker desde _clientGPS).
                 h+='<div id="op-map" style="height:230px;border-radius:12px;margin-top:10px;overflow:hidden"></div>';
-                h+='<div id="op-map-hint" style="font-size:0.74rem;color:var(--gris);font-weight:600;margin-top:5px;text-align:center">👆 o toca el punto en el mapa</div>';
+                h+='<div id="op-map-hint" style="font-size:0.74rem;color:var(--gris);font-weight:600;margin-top:5px;text-align:center">o toca el punto en el mapa</div>';
             }
             h+='</div>';
 
             // V4.6: Selector de método de pago
             var payIsTransfer=window._payMethod==='transferencia';
             h+='<div class="pay-section">'+
-                '<div class="pay-title">💳 ¿Cómo prefieres pagar?</div>'+
+                '<div class="pay-title">¿Cómo prefieres pagar?</div>'+
                 '<div class="pay-options">'+
                     '<button type="button" class="pay-btn'+(!payIsTransfer?' is-active':'')+'" id="pay-btn-efectivo" onclick="setPayMethod(\'efectivo\')">'+
-                        '<span class="pay-btn-icon">💵</span><span>Efectivo</span>'+
+                        '<span class="pay-btn-icon">'+dwI('billete')+'</span><span>Efectivo</span>'+
                     '</button>'+
                     '<button type="button" class="pay-btn'+(payIsTransfer?' is-active':'')+'" id="pay-btn-transferencia" onclick="setPayMethod(\'transferencia\')">'+
-                        '<span class="pay-btn-icon">🏦</span><span>Transferencia</span>'+
+                        '<span class="pay-btn-icon">'+dwI('banco')+'</span><span>Transferencia</span>'+
                     '</button>'+
                 '</div>'+
                 '<div class="pay-transfer-note" id="pay-transfer-note" style="display:'+(payIsTransfer?'flex':'none')+'">'+
-                    '<span class="pay-transfer-note-icon">💡</span>'+
+                    '<span class="pay-transfer-note-icon">'+dwI('info')+'</span>'+
                     '<span class="pay-transfer-note-text">El motorizado te dará el <strong>número de cuenta</strong> al entregar tu pedido para que hagas la transferencia.</span>'+
                 '</div>'+
             '</div>';
@@ -5734,25 +6115,25 @@
             if(needsLoc){
                 // En el cuerpo queda solo la explicación; el botón "premium deshabilitado" va al pie.
                 h+='<div class="loc-missing-banner">'+
-                    '<div class="loc-missing-icon">⚠️</div>'+
+                    '<div class="loc-missing-icon">'+dwI('info')+'</div>'+
                     '<div class="loc-missing-content">'+
                         '<div class="loc-missing-title">Falta tu ubicación</div>'+
-                        '<div class="loc-missing-text">'+(window._gpsFallo&&!OP_MODE?'<strong>Marca tu casa en el mapa</strong> 👆 para calcular tu envío y confirmar el pedido.':'Usa <strong>📍 mi ubicación (GPS)</strong> o <strong>marca tu casa en el mapa</strong> 👆 para calcular tu envío y confirmar el pedido.')+'</div>'+
+                        '<div class="loc-missing-text">'+(window._gpsFallo&&!OP_MODE?'<strong>Marca tu casa en el mapa</strong> para calcular tu envío y confirmar el pedido.':'Usa <strong>mi ubicación (GPS)</strong> o <strong>marca tu casa en el mapa</strong> para calcular tu envío y confirmar el pedido.')+'</div>'+
                     '</div>'+
                 '</div>';
                 foot+='<button class="btn btn-wa btn-wa-need-loc" onclick="faltaUbicacion();return false">'+
-                    '<span class="btn-wa-need-loc-primary"><span>📍</span><span>Confirmar pedido · $'+totalPagar.toFixed(2)+'</span></span>'+
-                    '<span class="btn-wa-need-loc-hint">'+(window._gpsFallo&&!OP_MODE?'👆 Marca tu casa en el mapa para confirmar':'👆 Toca arriba para poner tu ubicación y confirmar')+'</span>'+
+                    '<span class="btn-wa-need-loc-primary"><span>Confirmar pedido · $'+totalPagar.toFixed(2)+'</span></span>'+
+                    '<span class="btn-wa-need-loc-hint">'+(window._gpsFallo&&!OP_MODE?'Marca tu casa en el mapa para confirmar':'Toca arriba para poner tu ubicación y confirmar')+'</span>'+
                 '</button>';
             } else if(pedidoDirectoActivo()){
-                foot+='<div class="cta-helper">Confirmas aquí · sin WhatsApp · pagas al recibir 🛵</div>';
+                foot+='<div class="cta-helper">Confirmas aquí · sin WhatsApp · pagas al recibir </div>';
                 foot+='<button class="btn btn-wa" style="display:flex;justify-content:space-between;align-items:center;gap:12px" onclick="sendWA()">'+
                     '<span style="display:flex;align-items:center;gap:8px"><span>Confirmar pedido</span></span>'+
                     '<span style="font-variant-numeric:tabular-nums">$'+totalPagar.toFixed(2)+'</span>'+
                 '</button>';
                 foot+='<button type="button" class="pd-alt" onclick="sendWA(\'wa\')">¿Prefieres WhatsApp? Envíalo por WhatsApp</button>';
             } else {
-                foot+='<div class="cta-helper">Confirmas por WhatsApp · sin registro · pagas al recibir 🛵</div>';
+                foot+='<div class="cta-helper">Confirmas por WhatsApp · sin registro · pagas al recibir </div>';
                 foot+='<button class="btn btn-wa" style="display:flex;justify-content:space-between;align-items:center;gap:12px" onclick="sendWA()">'+
                     '<span style="display:flex;align-items:center;gap:8px"><span>Confirmar pedido</span></span>'+
                     '<span style="font-variant-numeric:tabular-nums">'+(window._clientGPS?'$'+totalPagar.toFixed(2):'$'+totalPagar.toFixed(2)+' + envío')+'</span>'+
@@ -6125,7 +6506,7 @@
                 // caído no tocaron el mapa chico (una tocó 2 veces el texto «Toca tu casa en el mapa») y se fueron.
                 if(!OP_MODE&&!window._clientGPS){ window._gpsFallo=(err&&err.code===1)?'permiso':'si'; showCart(); setTimeout(function(){abrirMapaCarrito('GPS falló');},150); return; }
                 if(st){st.className='gps-status';st.textContent=window._clientGPS?'No pudimos ver tu ubicación ahora. Si no estás ahí, arrastra el pin a tu casa 👇':'No se pudo obtener GPS';}
-                if(btn){btn.disabled=false;btn.textContent=window._clientGPS?'📍 Usar mi ubicación actual':'📍 Toca aquí para poner tu ubicación';}
+                if(btn){btn.disabled=false;btn.textContent=window._clientGPS?'Usar mi ubicación actual':'Toca aquí para poner tu ubicación';}
                 // Mostrar campo de texto automáticamente si falla GPS
                 var wrap=document.getElementById('loc-addr-wrap');
                 if(wrap) wrap.classList.add('visible');
@@ -6704,12 +7085,12 @@
             if(g&&g.lat!=null){var kc=Number(g.lat).toFixed(4)+','+Number(g.lng).toFixed(4);
                 if(window._pdCalleK!==kc&&!nhCalleGuardada(g.lat,g.lng)){window._pdCalleK=kc;setTimeout(function(){nhCalle(g.lat,g.lng,function(){});},0);}}
             return '<div class="pay-section pd-datos" id="pd-datos" data-clarity-mask="True">'+
-                '<div class="pay-title">🙋 ¿A nombre de quién va?</div>'+
+                '<div class="pay-title">¿A nombre de quién va?</div>'+
                 '<div class="nh-dos">'+
                     '<input class="nh-campo" id="pd-nom" maxlength="60" autocomplete="name" placeholder="Tu nombre" value="'+nhAttr(d.nombre)+'" oninput="pdGuardar()">'+
                     '<input class="nh-campo" id="pd-tel" maxlength="14" inputmode="tel" autocomplete="tel" placeholder="Tu celular" value="'+nhAttr(d.telefono)+'" oninput="pdGuardar()" onblur="pdTelListo()">'+
                 '</div>'+
-                '<div class="pd-hint">📞 El motorizado te llama a este número si no encuentra tu casa.</div>'+
+                '<div class="pd-hint">El motorizado te llama a este número si no encuentra tu casa.</div>'+
                 '<div class="nh-err" id="pd-err" hidden></div>'+
             '</div>';
         }
@@ -7176,8 +7557,8 @@
         function openBadge(horario){
             var st=isRestOpen(horario);
             if(st===null) return '';
-            if(st===false&&horaCorteCierre(horario)) return '<span class="badge-closed">🔴 Ya no recibe pedidos</span>';
-            return st?'<span class="badge-open">🟢 Abierto</span>':'<span class="badge-closed">🔴 Cerrado</span>';
+            if(st===false&&horaCorteCierre(horario)) return '<span class="badge-closed">Ya no recibe pedidos</span>';
+            return st?'<span class="badge-open">Abierto</span>':'<span class="badge-closed">Cerrado</span>';
         }
         // Hora de apertura legible (am/pm). Prefiere el proximo turno de HOY; si no, el 1er rango. null si no hay hora.
         function proximaApertura(horario){
@@ -7742,7 +8123,7 @@
                 '<div class="gps-strict-title">¿Dónde llevamos tu pedido?</div>'+
                 '<div class="gps-strict-text">Para que tu rider te encuentre al toque necesitamos tu ubicación o una dirección.</div>'+
                 '<div class="gps-strict-actions">'+
-                    '<button class="btn btn-accent" style="margin:0" onclick="gpsStrictUseLocation()">📍 Usar mi ubicación GPS</button>'+
+                    '<button class="btn btn-accent" style="margin:0" onclick="gpsStrictUseLocation()">Usar mi ubicación GPS</button>'+
                     '<button class="btn btn-outline" style="margin:0" onclick="gpsStrictUseAddress()">📝 Escribir mi dirección</button>'+
                 '</div>'+
             '</div>';
