@@ -149,6 +149,7 @@ export function useMetricas(restaurante, rango = 'hoy') {
     let canalActual = null;
     let intentos = 0;
     let cancelado = false;
+    let reintento = null;
 
     const aplicarCambio = (payload) => {
       const { eventType, new: nuevo, old: viejo } = payload;
@@ -171,6 +172,8 @@ export function useMetricas(restaurante, rango = 'hoy') {
 
     const crearCanal = () => {
       if (cancelado) return;
+      clearTimeout(reintento);
+      reintento = null;
       const canal = supabase
         .channel(`metricas-${rango}-${restauranteId || restauranteNombre}-${Date.now()}`)
         .on(
@@ -179,11 +182,15 @@ export function useMetricas(restaurante, rango = 'hoy') {
           aplicarCambio
         )
         .subscribe((status) => {
+          // Solo el canal vigente: el «CLOSED» de un canal quitado no crea otro (ver usePedidosRestaurante).
+          if (cancelado || canal !== canalActual) return;
           if (status === 'CHANNEL_ERROR' || status === 'CLOSED' || status === 'TIMED_OUT') {
             intentos += 1;
             const delay = Math.min(30000, 1000 * Math.pow(2, intentos));
+            canalActual = null;
             try { supabase.removeChannel(canal); } catch {}
-            setTimeout(() => crearCanal(), delay);
+            clearTimeout(reintento);
+            reintento = setTimeout(() => crearCanal(), delay);
           } else if (status === 'SUBSCRIBED') {
             intentos = 0;
             cargar({ silencioso: true });
@@ -195,7 +202,9 @@ export function useMetricas(restaurante, rango = 'hoy') {
     crearCanal();
 
     const reconectar = () => {
-      try { canalActual && supabase.removeChannel(canalActual); } catch {}
+      const viejo = canalActual;
+      canalActual = null;
+      try { viejo && supabase.removeChannel(viejo); } catch {}
       intentos = 0;
       crearCanal();
       cargar({ silencioso: true });
@@ -204,6 +213,7 @@ export function useMetricas(restaurante, rango = 'hoy') {
 
     return () => {
       cancelado = true;
+      clearTimeout(reintento);
       window.removeEventListener('online', reconectar);
       try { canalActual && supabase.removeChannel(canalActual); } catch {}
     };

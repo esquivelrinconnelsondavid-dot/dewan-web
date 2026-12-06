@@ -179,9 +179,12 @@ export function usePedidosRestaurante(restaurante) {
     let canalActual = null;
     let intentos = 0;
     let cancelado = false;
+    let reintento = null;
 
     const crearCanal = () => {
       if (cancelado) return;
+      clearTimeout(reintento);
+      reintento = null;
       // EE.UU.: sin canal realtime (la llave pública ya no puede leer pedidos_us). Los avisos de abajo
       // (volver a primer plano, push, internet de vuelta) siguen recargando; el resto lo hace el poll de 5 s.
       if (MODO_US) return;
@@ -258,12 +261,18 @@ export function usePedidosRestaurante(restaurante) {
       )
       .subscribe((status) => {
         console.log('[REALTIME]', status);
+        // Solo manda el canal vigente. Quitar un canal (removeChannel) dispara su «CLOSED»:
+        // antes ese aviso creaba OTRO canal además del reintento → cada caída duplicaba
+        // los canales (2, 4, 8…) y llenaba el realtime de Supabase (5-dic: 376 copias).
+        if (cancelado || canal !== canalActual) return;
         if (status === 'CHANNEL_ERROR' || status === 'CLOSED' || status === 'TIMED_OUT') {
           intentos += 1;
           const delay = Math.min(30000, 1000 * Math.pow(2, intentos)); // 2,4,8,16,30s
           console.warn('[REALTIME] reintento en', delay, 'ms');
+          canalActual = null;
           try { supabase.removeChannel(canal); } catch {}
-          setTimeout(() => crearCanal(), delay);
+          clearTimeout(reintento);
+          reintento = setTimeout(() => crearCanal(), delay);
         } else if (status === 'SUBSCRIBED') {
           intentos = 0;
           // Recargar al reconectar para no perdernos eventos del gap
@@ -280,7 +289,9 @@ export function usePedidosRestaurante(restaurante) {
     // recargamos para no operar sobre un socket zombi ni perder el INSERT del gap.
     let ocultoDesde = 0;
     const recrearYRecargar = () => {
-      try { canalActual && supabase.removeChannel(canalActual); } catch {}
+      const viejo = canalActual;
+      canalActual = null;
+      try { viejo && supabase.removeChannel(viejo); } catch {}
       intentos = 0;
       crearCanal();
       cargar();
@@ -329,6 +340,7 @@ export function usePedidosRestaurante(restaurante) {
 
     return () => {
       cancelado = true;
+      clearTimeout(reintento);
       window.removeEventListener('dewan:abrir-desde-push', onAbrirDesdePush);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', recrearYRecargar);
