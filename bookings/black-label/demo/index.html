@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demostración en vivo · Black Label Barber Club</title>
+<!-- Vista para compartir en Google Meet: no debe aparecer en buscadores -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Cpath d='M5 9h15l7 7-7 7H5z' fill='%23f4f4f1'/%3E%3Ccircle cx='19.5' cy='16' r='2.2' fill='%23aaff00'/%3E%3C/svg%3E">
+<link rel="preload" href="../../fuentes/archivo-v1.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Archivo"; src: url("../../fuentes/archivo-v1.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+  :root { --negro: #0a0a0a; --fondo: #1a1a19; --texto: #f4f4f1; --texto-2: #b5b5ae; --lima: #aaff00; --alto-barra: 54px; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font-family: "Archivo", system-ui, "Segoe UI", Arial, sans-serif; font-size: 14px; overflow: hidden; }
+  .dm-barra { height: var(--alto-barra); display: flex; align-items: center; gap: 16px; padding: 0 18px; background: var(--negro); border-bottom: 1px solid #2a2a28; }
+  .dm-marca { display: flex; align-items: baseline; gap: 10px; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .dm-marca b { font-stretch: 72%; font-weight: 800; font-size: 18px; text-transform: uppercase; letter-spacing: .02em; }
+  .dm-marca b i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--lima); margin-left: 4px; vertical-align: 2px; }
+  .dm-marca span { color: var(--texto-2); font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+  .dm-der { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .dm-wa { font-size: 13px; color: var(--texto-2); padding: 7px 11px; border: 1px solid #33332f; border-radius: 8px; white-space: nowrap; }
+  .dm-wa b { color: var(--texto); }
+  .dm-btn { height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #44443f; background: transparent; color: var(--texto); font: inherit; font-weight: 650; cursor: pointer; white-space: nowrap; }
+  .dm-btn:hover { border-color: var(--texto); }
+  .dm-btn.armado { background: #cf4f46; border-color: #cf4f46; }
+  .dm-main { height: calc(100% - var(--alto-barra)); display: flex; gap: 22px; padding: 14px 18px 16px; }
+  .dm-col { display: flex; flex-direction: column; min-height: 0; }
+  .dm-izq { flex: none; width: 414px; align-items: center; }
+  .dm-der-col { flex: 1; min-width: 0; }
+  .dm-rotulo { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--texto-2); display: flex; align-items: center; gap: 8px; }
+  .dm-rotulo::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--lima); }
+  .dm-cel { flex: 1; min-height: 0; width: 414px; max-height: 868px; border: 12px solid #000; border-top-width: 22px; border-bottom-width: 16px; border-radius: 46px; background: #000; overflow: hidden; box-shadow: 0 0 0 1px #3a3a37, 0 18px 50px rgba(0, 0, 0, .5); position: relative; }
+  .dm-cel iframe { width: 390px; height: 100%; border: 0; display: block; border-radius: 34px; background: #0a0a0a; }
+  .dm-panel { flex: 1; min-height: 0; border-radius: 12px; overflow: hidden; background: #f4f3ef; box-shadow: 0 0 0 1px #3a3a37, 0 18px 50px rgba(0, 0, 0, .4); }
+  .dm-panel iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .dm-angosto { display: none; padding: 32px 20px; text-align: center; line-height: 1.5; }
+  .dm-angosto a { display: block; margin: 14px auto 0; max-width: 320px; padding: 12px; border-radius: 8px; background: var(--texto); color: var(--negro); text-decoration: none; font-weight: 700; }
+  .dm-aviso { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 10px 16px; border-radius: 10px; background: var(--texto); color: var(--negro); font-weight: 650; box-shadow: 0 10px 30px rgba(0, 0, 0, .4); }
+  .dm-aviso[hidden] { display: none; }
+  @media (max-width: 1180px) { .dm-wa { display: none; } }
+  @media (max-width: 899px) { body { overflow: auto; } .dm-main { display: none; } .dm-angosto { display: block; } .dm-marca span { display: none; } .dm-btn { display: none; } }
+  @media (max-height: 700px) { .dm-rotulo { margin-bottom: 6px; } .dm-main { padding-top: 10px; } }
+</style>
+</head>
+<body>
+<header class="dm-barra">
+  <div class="dm-marca"><b>DEWAN Bookings<i></i></b><span>Demostración en vivo — Black Label Barber Club</span></div>
+  <div class="dm-der">
+    <span class="dm-wa">También por WhatsApp: escriba <b>barberia</b> al <b>093 964 7069</b></span>
+    <button class="dm-btn" type="button" data-reiniciar>Reiniciar demo</button>
+  </div>
+</header>
+<main class="dm-main">
+  <section class="dm-col dm-izq">
+    <p class="dm-rotulo">Así reserva su cliente</p>
+    <div class="dm-cel"><iframe src="../" title="Página de la barbería vista en un celular" id="dm-cel"></iframe></div>
+  </section>
+  <section class="dm-col dm-der-col">
+    <p class="dm-rotulo">Así le llega a usted</p>
+    <div class="dm-panel"><iframe src="../panel/" title="Panel del negocio" id="dm-panel"></iframe></div>
+  </section>
+</main>
+<div class="dm-angosto">
+  <p>Esta vista está pensada para la pantalla de una computadora.<br>En el celular, abra cada parte por separado:</p>
+  <a href="../">Página de la barbería</a>
+  <a href="../panel/" id="dm-link-panel">Panel del negocio</a>
+</div>
+<div class="dm-aviso" id="dm-aviso" role="status" hidden></div>
+<script>
+(function () {
+  "use strict";
+  var SS = "dewan-bookings:black-label:clave";
+  var p = new URLSearchParams(location.search), k = p.get("k") || "";
+  try { if (k) sessionStorage.setItem(SS, k); else k = sessionStorage.getItem(SS) || ""; } catch (e) { /* nada */ }
+  if (p.has("k")) { try { history.replaceState(null, "", location.pathname); } catch (e) { /* nada */ } }
+  var q = k ? "?k=" + encodeURIComponent(k) : "";
+  var panel = document.getElementById("dm-panel"), cel = document.getElementById("dm-cel"), enlace = document.getElementById("dm-link-panel");
+  if (panel && q) panel.src = "../panel/" + q;
+  if (enlace) enlace.href = "../panel/" + q;
+
+  var aviso = document.getElementById("dm-aviso"), reloj = null;
+  function mostrar(t) { aviso.textContent = t; aviso.hidden = false; clearTimeout(reloj); reloj = setTimeout(function () { aviso.hidden = true; }, 4000); }
+
+  var actx = null;
+  function sonar() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      [[880, 0], [1320, 0.16]].forEach(function (n) {
+        var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + n[1];
+        o.type = "sine"; o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+        o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.45);
+      });
+    } catch (e) { /* sin sonido */ }
+  }
+  document.addEventListener("pointerdown", function () { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { /* nada */ } });
+
+  window.addEventListener("message", function (ev) {
+    if (ev.origin !== location.origin || !ev.data) return;
+    if (ev.data.tipo === "bk-nueva") sonar();
+    if (ev.data.tipo === "bk-reiniciado") {
+      if (ev.data.ok) { try { cel.contentWindow.location.reload(); } catch (e) { cel.src = cel.src; } mostrar("Demostración reiniciada: sin reservas de prueba."); }
+      else mostrar(ev.data.mensaje || "No se pudo reiniciar.");
+    }
+  });
+
+  var boton = document.querySelector("[data-reiniciar]"), armado = null;
+  if (boton) boton.addEventListener("click", function () {
+    if (!armado) {
+      boton.textContent = "¿Borrar las reservas de prueba? Toque otra vez"; boton.classList.add("armado");
+      armado = setTimeout(function () { armado = null; boton.textContent = "Reiniciar demo"; boton.classList.remove("armado"); }, 4000);
+      return;
+    }
+    clearTimeout(armado); armado = null; boton.textContent = "Reiniciar demo"; boton.classList.remove("armado");
+    try { panel.contentWindow.postMessage({ tipo: "bk-reiniciar" }, location.origin); } catch (e) { mostrar("No se pudo reiniciar."); }
+  });
+})();
+</script>
+</body>
+</html>

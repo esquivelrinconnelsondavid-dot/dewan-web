@@ -652,3 +652,6 @@ section[id] { scroll-margin-top: calc(var(--bk-cabecera) + 8px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* v2 · «Mis reservas» con el estado que viene del servidor */
+.bk-mias .mia-cancelada { color: var(--bk-error); font-weight: 600; font-size: 12.5px; }

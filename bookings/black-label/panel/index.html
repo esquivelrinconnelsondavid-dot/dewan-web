@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel del negocio · Black Label Barber Club</title>
+<!-- Panel de demostración: no debe aparecer en buscadores -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0a'/%3E%3Cpath d='M5 9h15l7 7-7 7H5z' fill='%23f4f4f1'/%3E%3Ccircle cx='19.5' cy='16' r='2.2' fill='%23aaff00'/%3E%3C/svg%3E">
+<link rel="preload" href="../../fuentes/archivo-v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../app/panel-v1.css">
+</head>
+<body class="pn">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 3v3M8 3v3M3 10h18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-izq" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-der" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+  <symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 3.5 9A14 14 0 0 1 12 21a14 14 0 0 1-3.5-9A14 14 0 0 1 12 3z"/></symbol>
+  <symbol id="i-tienda" viewBox="0 0 24 24"><path d="M4 9 5.5 4h13L20 9M4 9h16M5 9v11h14V9M10 20v-5h4v5"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-campana" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+  <symbol id="i-refrescar" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5"/></symbol>
+  <symbol id="i-abrir" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-billete" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 3 3 5-6"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></symbol>
+  <symbol id="i-entrar" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4.5M12 8h.01"/></symbol>
+</svg>
+
+<header class="pn-barra">
+  <a class="pn-logo" href="../" target="_blank" rel="noopener" aria-label="Black Label Barber Club · abrir la página">
+    <svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 1h23l9 10-9 10H1z" fill="currentColor"/><circle cx="23.4" cy="11" r="2.4" fill="#aaff00"/></svg>
+    <span><b>Black Label</b><small>Panel del negocio</small></span>
+  </a>
+  <nav class="pn-tabs" role="tablist" aria-label="Secciones del panel">
+    <button type="button" role="tab" aria-selected="true" data-tab="agenda">Agenda</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="reservas"><span>Reservas</span><span class="etq-larga">en línea</span><span class="pn-cuenta" data-cuenta hidden>0</span></button>
+  </nav>
+  <div class="pn-barra-der">
+    <span class="pn-chip-demo">Demostración</span>
+    <span class="pn-conexion" data-conexion><i></i><span>Conectando…</span></span>
+    <a class="pn-ver" href="../" target="_blank" rel="noopener" aria-label="Ver mi página"><svg class="ic" aria-hidden="true"><use href="#i-abrir"/></svg><span class="txt">Ver mi página</span></a>
+  </div>
+</header>
+<div class="pn-solo-lectura" data-solo-lectura hidden><svg class="ic" aria-hidden="true"><use href="#i-candado"/></svg>Vista de demostración: solo lectura. Para atender citas, abra el panel con su clave.</div>
+
+<main class="pn-main" id="pn-app">
+  <div class="pn-sinjs">Abriendo la agenda… Si este mensaje no se va, recargue la página: el panel necesita JavaScript activado.</div>
+</main>
+
+<div class="pn-velo" data-velo hidden></div>
+<aside class="pn-cajon" id="pn-cajon" aria-hidden="true" aria-label="Detalle"></aside>
+<div class="pn-avisos" id="pn-avisos" aria-live="polite"></div>
+
+<script type="application/json" id="bk-negocio">{"id":"black-label","plan":"demo","nombre":"Black Label Barber Club","marca":["Black Label","Barber Club"],"eslogan":"Tu estilo. Tu identidad. Tu momento.","tipo":"Barbería premium","ciudad":"Riobamba","pais":"Ecuador","zonaHoraria":"America/Guayaquil","prefijoCodigo":"BL","whatsapp":"593939647069","direccion":"Av. Daniel León Borja y Duchicela","referencia":"Diagonal al parque Sesquicentenario","mapa":"https://www.google.com/maps/search/?api=1&query=Av.%20Daniel%20Le%C3%B3n%20Borja%20y%20Duchicela%2C%20Riobamba","horario":{"1":["09:00","20:00"],"2":["09:00","20:00"],"3":["09:00","20:00"],"4":["09:00","20:00"],"5":["09:00","20:00"],"6":["09:00","18:00"],"0":null},"intervalo":30,"anticipacionMin":30,"diasVisibles":21,"servicios":[{"id":"clasico","nombre":"Corte clásico","desc":"Tijera y máquina con acabado limpio. Incluye lavado y peinado.","precio":5,"min":30,"img":"srv-clasico"},{"id":"fade","nombre":"Fade / Degradado","desc":"Degradado bajo, medio o alto con una transición impecable.","precio":6,"min":40,"img":"srv-fade"},{"id":"corte-barba","nombre":"Corte + barba","desc":"Corte a tu medida y barba perfilada con navaja y toalla caliente.","precio":8,"min":50,"img":"srv-corte-barba"},{"id":"barba","nombre":"Diseño de barba","desc":"Perfilado, rebaje y contorno a navaja. Terminamos con bálsamo.","precio":4,"min":25,"img":"srv-barba"},{"id":"premium","nombre":"Corte premium","desc":"El ritual completo: asesoría, corte, lavado, toalla caliente y masaje.","precio":10,"min":60,"img":"srv-premium"},{"id":"infantil","nombre":"Corte infantil","desc":"Paciencia y precisión para los más pequeños, hasta 12 años.","precio":5,"min":30,"img":"srv-infantil"}],"barberos":[{"id":"carlos","nombre":"Carlos Mendoza","cargo":"Master Barber","especialidad":"Fade y cortes modernos","bio":"Doce años perfeccionando degradados. Lidera el equipo y forma a los nuevos barberos del club.","img":"b-carlos","dias":[1,2,3,4,5,6],"ocupacion":0.55},{"id":"andres","nombre":"Andrés Torres","cargo":"Senior Barber","especialidad":"Cortes clásicos y diseño","bio":"Domina la tijera y la navaja. Ideal si buscas un clásico con carácter o un diseño a mano alzada.","img":"b-andres","dias":[2,3,4,5,6],"ocupacion":0.45},{"id":"mateo","nombre":"Mateo Ruiz","cargo":"Barber Specialist","especialidad":"Barba y perfilados","bio":"Obsesionado con la línea perfecta: toalla caliente, navaja y paciencia en cada barba.","img":"b-mateo","dias":[1,2,4,5,6],"ocupacion":0.4},{"id":"sebastian","nombre":"Sebastián López","cargo":"Professional Barber","especialidad":"Cortes urbanos y tendencias","bio":"Al día con lo que se lleva: texturas, crops y diseños. Si lo viste en redes, él lo hace.","img":"b-sebastian","dias":[1,3,4,5,6],"ocupacion":0.5}],"galeria":[{"titulo":"High fade","img":"g-high-fade","alt":"High fade a piel con rizos texturizados arriba","servicio":"fade","barbero":"carlos"},{"titulo":"Fade bajo","img":"g-fade-bajo","alt":"Hombre de perfil con fade bajo y raya marcada","servicio":"fade","barbero":"carlos"},{"titulo":"Mid fade","img":"g-mid-fade","alt":"Perfil con mid fade y barba perfilada","servicio":"fade","barbero":"sebastian"},{"titulo":"Taper fade","img":"g-taper","alt":"Nuca con taper fade limpio","servicio":"fade","barbero":"sebastian"},{"titulo":"Corte clásico","img":"g-clasico","alt":"Corte clásico peinado hacia un lado con barba corta","servicio":"clasico","barbero":"andres"},{"titulo":"Diseño de barba","img":"g-barba","alt":"Perfilado de barba con tijera en la línea de la mandíbula","servicio":"barba","barbero":"mateo"},{"titulo":"Corte moderno","img":"g-moderno","alt":"Corte moderno con textura y flequillo","servicio":"premium","barbero":"sebastian"}],"beneficios":[{"icono":"medalla","titulo":"Profesionales especializados","texto":"Cada barbero domina una especialidad: fades, clásicos, barba o tendencias. Eliges según lo que buscas."},{"icono":"persona","titulo":"Atención personalizada","texto":"Escuchamos lo que quieres antes de encender la máquina. La asesoría de estilo va incluida."},{"icono":"reloj","titulo":"Reservas sin esperas innecesarias","texto":"Separas tu hora en línea y llegas directo a la silla. Tu tiempo también cuenta."}],"opiniones":[{"nombre":"Diego R.","detalle":"Fade con Carlos","texto":"Llegué a mi hora y me atendieron sin esperar. El degradado quedó impecable."},{"nombre":"Kevin M.","detalle":"Corte + barba","texto":"Reservé desde el celular en un minuto: elegí barbero, día y hora. Así de fácil."},{"nombre":"Jorge V.","detalle":"Barba con Mateo","texto":"Un detallista con la barba. El mejor perfilado que me han hecho en Riobamba."}],"api":"https://n8n.dewansas.com/webhook/bl-api","version":"v1","rutaImg":"../img/","url":"https://dewansas.com/bookings/black-label/"}</script>
+<script src="../../app/nucleo-v1.js" defer></script>
+<script src="../../app/conexion-v1.js" defer></script>
+<script src="../../app/panel-v1.js" defer></script>
+</body>
+</html>

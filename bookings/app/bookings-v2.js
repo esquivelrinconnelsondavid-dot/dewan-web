@@ -1,8 +1,9 @@
-/* DEWAN Bookings · motor de reservas v1
+/* DEWAN Bookings · motor de reservas v2 (página pública)
    Lee la ficha del negocio de <script id="bk-negocio"> y arma: reserva en 5 pasos, disponibilidad,
    «Mis reservas», visor de fotos, menú del celular y barra de reserva.
-   MODO DEMO: no hay servidor. La agenda ocupada es simulada (siempre la misma para cada día y barbero)
-   y las reservas se guardan en este navegador. No se envía ningún mensaje automático. */
+   v2: las reglas de agenda vienen del núcleo (nucleo-v1.js) y las reservas van al servidor de la demo (conexion-v1.js),
+   así una reserva hecha en cualquier celular aparece en el panel del negocio. Sin conexión, sigue funcionando en este navegador.
+   MODO DEMO: la agenda ocupada es simulada (siempre la misma para cada día y barbero). */
 (function () {
   "use strict";
 
@@ -11,175 +12,26 @@
   var N;
   try { N = JSON.parse(nodoFicha.textContent); } catch (err) { return; }
 
-  var V = N.version || "v1";
-  var INT = N.intervalo || 30;
-  var TZ = N.zonaHoraria || "America/Guayaquil";
-  var DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-  var DIAS_C = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
-  var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-  var MESES_C = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  var K = DewanNucleo.crear(N);           // fechas, agenda y reglas (mismo código que el panel y n8n)
+  var C = DewanConexion.crear(K);         // servidor de reservas (o este navegador si no hay conexión)
+  var INT = K.INT;
+  var DIAS = K.DIAS, MESES = K.MESES;
   var SUAVE = !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var ic = function (n, c) { return '<svg class="ic' + (c ? " " + c : "") + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
-  var precio = function (p) { return "$" + (p % 1 ? p.toFixed(2).replace(".", ",") : p); };
-  var img = function (n) { return "img/" + n + "-" + V + ".webp"; };
-  var servicio = function (id) { return N.servicios.filter(function (s) { return s.id === id; })[0] || null; };
-  var barbero = function (id) { return N.barberos.filter(function (b) { return b.id === id; })[0] || null; };
-  var primerNombre = function (b) { return b ? b.nombre.split(" ")[0] : ""; };
-
-  /* ── Tiempo (siempre en la hora del negocio) ───────────── */
-  function ahora() {
-    try {
-      var p = {};
-      new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-        .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
-      return { fecha: p.year + "-" + p.month + "-" + p.day, min: (+p.hour % 24) * 60 + +p.minute };
-    } catch (err) {
-      var d = new Date();
-      return { fecha: d.getFullYear() + "-" + dos(d.getMonth() + 1) + "-" + dos(d.getDate()), min: d.getHours() * 60 + d.getMinutes() };
-    }
-  }
-  function dos(n) { return (n < 10 ? "0" : "") + n; }
-  function utc(iso) { var p = iso.split("-"); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
-  function iso(d) { return d.getUTCFullYear() + "-" + dos(d.getUTCMonth() + 1) + "-" + dos(d.getUTCDate()); }
-  function sumar(f, n) { var d = utc(f); d.setUTCDate(d.getUTCDate() + n); return iso(d); }
-  function dsem(f) { return utc(f).getUTCDay(); }
-  function difDias(a, b) { return Math.round((utc(b) - utc(a)) / 864e5); }
-  function aMin(h) { var p = h.split(":"); return +p[0] * 60 + +p[1]; }
-  function hm(m) { return dos(Math.floor(m / 60)) + ":" + dos(m % 60); }
-  function fLargo(f) { var d = utc(f); return DIAS[d.getUTCDay()] + " " + d.getUTCDate() + " de " + MESES[d.getUTCMonth()]; }
-  function fCorto(f) { var d = utc(f); return DIAS_C[d.getUTCDay()] + " " + d.getUTCDate() + " " + MESES_C[d.getUTCMonth()]; }
-  function fRel(f) {
-    var hoy = ahora().fecha;
-    if (f === hoy) return "Hoy";
-    if (f === sumar(hoy, 1)) return "Mañana";
-    var t = fCorto(f); return t.charAt(0).toUpperCase() + t.slice(1);
-  }
-  function horario(f) { var h = N.horario[String(dsem(f))]; return h ? { ini: aMin(h[0]), fin: aMin(h[1]) } : null; }
-
-  /* ── Agenda simulada + reservas guardadas ──────────────── */
-  function semilla(str) {
-    var h = 1779033703 ^ str.length;
-    for (var i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
-    var a = h >>> 0;
-    return function () {
-      a |= 0; a = (a + 0x6d2b79f5) | 0;
-      var t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
-  var cacheBase = {};
-  function agendaBase(b, f) {
-    var clave = b.id + "|" + f;
-    if (cacheBase[clave] !== undefined) return cacheBase[clave];
-    var h = horario(f);
-    if (!h || b.dias.indexOf(dsem(f)) < 0) return (cacheBase[clave] = null);
-    var n = Math.floor((h.fin - h.ini) / INT), ocup = [], i;
-    for (i = 0; i < n; i++) ocup.push(false);
-    var rnd = semilla(N.id + "|" + b.id + "|" + f);
-    var lejos = difDias(ahora().fecha, f);
-    var factor = (dsem(f) === 6 ? 1.15 : 1) * (lejos <= 1 ? 1.1 : lejos > 7 ? 0.55 : 0.85);
-    i = 0;
-    while (i < n) {
-      var m = h.ini + i * INT;
-      var pico = m >= 17 * 60 ? 1.3 : m < 11 * 60 ? 0.7 : 1;
-      if (rnd() < (b.ocupacion || 0.45) * factor * pico * 0.7) {
-        var largo = rnd() < 0.55 ? 1 : 2;
-        for (var k = 0; k < largo && i + k < n; k++) ocup[i + k] = true;
-        i += largo;
-      } else i++;
-    }
-    if (dsem(f) !== 6) { // almuerzo de 1 hora, cada barbero a una hora distinta
-      var idx = N.barberos.indexOf(b), alm = 12 * 60 + 30 + ((idx + 1) % 4) * 30;
-      for (var j = 0; j < 60 / INT; j++) { var bi = (alm - h.ini) / INT + j; if (bi >= 0 && bi < n) ocup[bi] = true; }
-    }
-    return (cacheBase[clave] = ocup);
-  }
-
-  var CLAVE = "dewan-bookings:" + N.id + ":reservas";
-  var CLAVE_CLIENTE = "dewan-bookings:" + N.id + ":cliente";
-  var enMemoria = { reservas: [], cliente: null };
-  var guardaLocal = true;
-  function leerReservas() {
-    try { var t = localStorage.getItem(CLAVE); return t ? JSON.parse(t) || [] : enMemoria.reservas; }
-    catch (err) { guardaLocal = false; return enMemoria.reservas; }
-  }
-  function guardarReservas(lista) {
-    enMemoria.reservas = lista;
-    try { localStorage.setItem(CLAVE, JSON.stringify(lista)); return true; } catch (err) { guardaLocal = false; return false; }
-  }
-  function leerCliente() {
-    try { var t = localStorage.getItem(CLAVE_CLIENTE); return t ? JSON.parse(t) : enMemoria.cliente; } catch (err) { return enMemoria.cliente; }
-  }
-  function guardarCliente(c) {
-    enMemoria.cliente = c;
-    try { localStorage.setItem(CLAVE_CLIENTE, JSON.stringify(c)); } catch (err) { /* sin memoria del navegador: se queda en esta visita */ }
-  }
-
-  function agenda(b, f) {
-    var base = agendaBase(b, f);
-    if (!base) return null;
-    var ocup = base.slice(), h = horario(f);
-    leerReservas().forEach(function (r) {
-      if (r.estado !== "confirmada" || r.barbero !== b.id || r.fecha !== f) return;
-      var s = servicio(r.servicio), ini = (aMin(r.hora) - h.ini) / INT, n = Math.ceil((s ? s.min : INT) / INT);
-      for (var k = 0; k < n; k++) if (ini + k >= 0 && ini + k < ocup.length) ocup[ini + k] = true;
-    });
-    return ocup;
-  }
-
-  /* inicios libres (en minutos) de un barbero en un día para una duración */
-  function iniciosBarbero(b, f, dur) {
-    var oc = agenda(b, f);
-    if (!oc) return [];
-    var h = horario(f), n = Math.ceil(dur / INT), ya = ahora(), out = [];
-    var minimo = f === ya.fecha ? ya.min + (N.anticipacionMin || 30) : -1;
-    if (f < ya.fecha) return [];
-    for (var i = 0; i + n <= oc.length; i++) {
-      var m = h.ini + i * INT, libre = m >= minimo;
-      for (var k = 0; libre && k < n; k++) if (oc[i + k]) libre = false;
-      if (libre) out.push(m);
-    }
-    return out;
-  }
-
-  /* { minuto: [barberos libres] } para «cualquiera» o un barbero */
-  function inicios(bId, f, dur) {
-    var mapa = {};
-    var lista = bId && bId !== "cualquiera" ? [barbero(bId)].filter(Boolean) : N.barberos;
-    lista.forEach(function (b) {
-      iniciosBarbero(b, f, dur).forEach(function (m) { (mapa[m] = mapa[m] || []).push(b.id); });
-    });
-    return mapa;
-  }
-  function cuantos(bId, f, dur) { return Object.keys(inicios(bId, f, dur)).length; }
-
-  function proximo(bId, dur, maxDias) {
-    var hoy = ahora().fecha;
-    for (var d = 0; d < (maxDias || N.diasVisibles || 21); d++) {
-      var f = sumar(hoy, d), mapa = inicios(bId, f, dur), ms = Object.keys(mapa).map(Number).sort(function (a, b) { return a - b; });
-      if (ms.length) return { fecha: f, min: ms[0], barbero: elegir(mapa[ms[0]], f) };
-    }
-    return null;
-  }
-
-  /* para «cualquier profesional»: el que tenga el día más libre */
-  function elegir(ids, f) {
-    return ids.slice().sort(function (a, b) {
-      var oa = (agenda(barbero(a), f) || []).filter(Boolean).length, ob = (agenda(barbero(b), f) || []).filter(Boolean).length;
-      return oa - ob;
-    })[0];
-  }
-
-  function libreAhora(bId, f, m, dur) {
-    var mapa = inicios(bId, f, dur);
-    return mapa[m] ? mapa[m] : null;
-  }
+  var precio = K.precio, img = K.img, servicio = K.servicio, barbero = K.barbero, primerNombre = K.primerNombre;
+  var ahora = K.ahora, utc = K.utc, sumar = K.sumar, dsem = K.dsem, difDias = K.difDias, aMin = K.aMin, hm = K.hm;
+  var fLargo = K.fLargo, fCorto = K.fCorto, fRel = K.fRel, horario = K.horario, cap = K.cap;
+  var iniciosBarbero = K.iniciosBarbero, inicios = K.inicios, cuantos = K.cuantos, proximo = K.proximo, elegir = K.elegir;
+  var telNormal = K.telNormal, telBonito = K.telBonito, nombreOk = K.nombreOk;
+  function libreAhora(bId, f, m, dur) { return K.libres(bId, f, m, dur); }
+  function leerCliente() { return C.leerCliente(); }
+  function guardarCliente(c) { C.guardarCliente(c); }
+  var ultimaCarga = 0;
+  function recargar() { ultimaCarga = Date.now(); return C.cargar(); }
 
   /* ── Estado de la reserva ──────────────────────────────── */
   var cli = leerCliente() || {};
@@ -235,6 +87,7 @@
 
   function irPaso(n, enfocar) {
     E.paso = n;
+    if ((n === 3 || n === 4) && Date.now() - ultimaCarga > 20000) recargar(); // horas frescas antes de elegir
     pintar(enfocar !== false);
     var caja = $("#bk-principal");
     if (caja) {
@@ -437,16 +290,7 @@
       '<p data-falta>Completa tu nombre y WhatsApp para confirmar.</p></div>' +
       "</form></div>";
   }
-  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 
-  function telNormal(t) {
-    var d = String(t || "").replace(/\D/g, "");
-    if (d.indexOf("593") === 0) d = d.slice(3);
-    if (d.charAt(0) === "0") d = d.slice(1);
-    return /^9\d{8}$/.test(d) ? "+593" + d : null;
-  }
-  function telBonito(n) { var d = n.slice(4); return "0" + d.slice(0, 2) + " " + d.slice(2, 5) + " " + d.slice(5); }
-  function nombreOk(t) { return /\p{L}.*\p{L}/u.test(String(t || "").trim()) && String(t).trim().length >= 2; }
 
   function revisarFormulario(mostrar) {
     var f = $("[data-form]", app);
@@ -464,14 +308,6 @@
     return okN && okT;
   }
 
-  function codigoNuevo() {
-    var abc = "ACDEFGHJKMNPQRTUVWXY34679", usados = leerReservas().map(function (r) { return r.codigo; }), c;
-    do {
-      c = (N.prefijoCodigo || "BK") + "-";
-      for (var i = 0; i < 5; i++) c += abc.charAt(Math.floor(Math.random() * abc.length));
-    } while (usados.indexOf(c) >= 0);
-    return c;
-  }
 
   function confirmar() {
     if (!revisarFormulario(true)) {
@@ -482,22 +318,24 @@
     var b = $("[data-confirmar]", app);
     b.classList.add("cargando"); b.disabled = true; b.setAttribute("aria-busy", "true");
     if (anuncio) anuncio.textContent = "Confirmando tu reserva…";
-    setTimeout(function () {
-      validar();
-      if (!E.hora) { E.paso = 4; pintar(true); return; }
-      var r = {
-        codigo: codigoNuevo(), servicio: E.servicio, barbero: E.asignado || E.barbero, cualquiera: E.barbero === "cualquiera",
-        fecha: E.fecha, hora: E.hora, nombre: E.nombre.trim().replace(/\s+/g, " "), telefono: telNormal(E.telefono),
-        creada: new Date().toISOString(), estado: "confirmada", demo: true
-      };
-      var lista = leerReservas(); lista.push(r); guardarReservas(lista);
-      guardarCliente({ nombre: r.nombre, telefono: E.telefono });
-      E.hecha = r; E.aviso = "";
-      pintar(true);
-      refrescarPagina();
-      var caja = $("#bk-principal");
-      if (caja && caja.getBoundingClientRect().top < 60) caja.scrollIntoView({ behavior: SUAVE ? "smooth" : "auto", block: "start" });
-    }, 900);
+    var t0 = Date.now();
+    C.reservar({ servicio: E.servicio, barbero: E.barbero, fecha: E.fecha, hora: E.hora, nombre: E.nombre, telefono: E.telefono }).then(function (j) {
+      setTimeout(function () {
+        if (!j.ok) {
+          // el servidor dice que esa hora ya se ocupó (o faltó algo): volvemos al paso que corresponde con el aviso
+          E.aviso = j.mensaje || "No pudimos guardar tu reserva. Intenta otra vez.";
+          if (j.error === "ocupado" || j.error === "fecha") { E.hora = null; E.asignado = null; if (j.error === "fecha") E.fecha = null; }
+          validar(); E.paso = primerPendiente(); pintar(true); refrescarPagina();
+          return;
+        }
+        guardarCliente({ nombre: j.reserva.nombre, telefono: E.telefono });
+        E.hecha = j.reserva; E.sinServidor = !!j.sinServidor; E.aviso = "";
+        pintar(true);
+        refrescarPagina();
+        var caja = $("#bk-principal");
+        if (caja && caja.getBoundingClientRect().top < 60) caja.scrollIntoView({ behavior: SUAVE ? "smooth" : "auto", block: "start" });
+      }, Math.max(0, 700 - (Date.now() - t0)));
+    });
   }
 
   function mensajeWA(r) {
@@ -535,14 +373,16 @@
       '<button class="btn btn--linea" type="button" data-ics="' + r.codigo + '">' + ic("descargar") + "Agregar al calendario</button>" +
       "</div>" +
       '<button class="enlace" type="button" data-nueva>Hacer otra reserva</button>' +
-      '<div class="bk-nota-demo">' + ic("info") + "<p><b>Modo demostración.</b> La reserva quedó guardada " + (guardaLocal ? "solo en este navegador" : "solo mientras tengas abierta esta página") +
-      ". No se envió ningún mensaje: el botón de WhatsApp abre la app con el texto listo para que tú decidas si lo envías.</p></div>" +
+      '<div class="bk-nota-demo">' + ic("info") + "<p><b>Demostración.</b> " + (E.sinServidor
+        ? "Sin conexión con la barbería: la reserva quedó guardada solo en este navegador."
+        : "La reserva ya aparece en el panel de la barbería y se borra sola en 3 días.") +
+      " El botón de WhatsApp abre la app con el mensaje listo; al enviarlo, el asistente de la barbería te responde con tu cita.</p></div>" +
       "</div>";
   }
 
   function pintarMias() {
     var d = $(".bk-mias", app), hoy = ahora().fecha;
-    var lista = leerReservas().filter(function (r) { return r.estado === "confirmada" && r.fecha >= hoy; })
+    var lista = C.mias().filter(function (r) { return r.fecha >= hoy && (r.estado !== "cancelada" || r.canceladaPor === "negocio"); })
       .sort(function (a, b) { return (a.fecha + a.hora).localeCompare(b.fecha + b.hora); });
     if (!lista.length) { d.hidden = true; d.innerHTML = ""; return; }
     var abierto = d.open;
@@ -550,7 +390,9 @@
     d.innerHTML = "<summary>" + ic("der") + "Mis reservas en este dispositivo (" + lista.length + ")</summary><ul>" +
       lista.map(function (r) {
         var s = servicio(r.servicio), b = barbero(r.barbero);
-        var acciones = E.confirmarCancelar === r.codigo
+        var acciones = r.estado === "cancelada" ? '<span class="mia-cancelada">Cancelada por la barbería</span>'
+          : r.estado === "atendida" ? "<span>Atendida</span>"
+          : E.confirmarCancelar === r.codigo
           ? "<span>¿Cancelar esta cita?</span><button type=\"button\" class=\"peligro\" data-cancelar-si=\"" + r.codigo + "\">Sí, cancelar</button><button type=\"button\" data-cancelar-no>No</button>"
           : '<button type="button" data-cancelar="' + r.codigo + '">Cancelar</button>';
         return "<li><div><b>" + esc(s ? s.nombre : r.servicio) + " · " + esc(b ? b.nombre : "") + "</b><span>" + esc(cap(fRel(r.fecha) === "Hoy" || fRel(r.fecha) === "Mañana" ? fRel(r.fecha) + ", " + fLargo(r.fecha) : fLargo(r.fecha))) + " · " + r.hora + "</span><code>" + r.codigo + "</code></div>" +
@@ -560,7 +402,7 @@
   }
 
   function descargarICS(codigo) {
-    var r = leerReservas().filter(function (x) { return x.codigo === codigo; })[0];
+    var r = C.mias().filter(function (x) { return x.codigo === codigo; })[0];
     if (!r) return;
     var s = servicio(r.servicio), b = barbero(r.barbero);
     var off = desfase(r.fecha); // minutos que hay que sumar a la hora local para pasar a UTC
@@ -616,10 +458,13 @@
       else if (b.dataset.cancelar) { E.confirmarCancelar = b.dataset.cancelar; pintarMias(); var si = $("[data-cancelar-si]", app); if (si) si.focus(); }
       else if (b.hasAttribute("data-cancelar-no")) { E.confirmarCancelar = null; pintarMias(); }
       else if (b.dataset.cancelarSi) {
-        var lista = leerReservas().map(function (r) { if (r.codigo === b.dataset.cancelarSi) r.estado = "cancelada"; return r; });
-        guardarReservas(lista); E.confirmarCancelar = null;
-        if (anuncio) anuncio.textContent = "Reserva cancelada. El horario quedó libre.";
-        validar(); pintar(false); refrescarPagina();
+        var codigo = b.dataset.cancelarSi;
+        b.disabled = true; b.textContent = "Cancelando…";
+        C.cancelar(codigo).then(function (j) {
+          E.confirmarCancelar = null;
+          if (anuncio) anuncio.textContent = j.ok ? "Reserva cancelada. El horario quedó libre." : (j.mensaje || "No pudimos cancelar.");
+          validar(); pintar(false); refrescarPagina();
+        });
       }
     });
     app.addEventListener("input", function (ev) {
@@ -709,7 +554,18 @@
     }
   }
   refrescarPagina();
-  setInterval(function () { cacheBase = {}; refrescarPagina(); if (app && !E.hecha && E.paso >= 3 && E.paso <= 4 && !(document.activeElement && document.activeElement.closest(".bk-cuerpo"))) pintar(false); }, 60000);
+
+  /* ── Datos del servidor: al abrir y cada vez que cambian (otra pestaña, el panel u otro celular) ── */
+  C.alCambiar(function () {
+    refrescarPagina();
+    if (!app || E.hecha) { if (app) pintarMias(); return; }
+    var escribiendo = document.activeElement && document.activeElement.closest && document.activeElement.closest(".bk-cuerpo input");
+    validar();
+    if (!escribiendo && E.paso >= 2 && E.paso <= 4) pintar(false); else { pintarPasos(); pintarMini(); pintarLado(); pintarMias(); }
+  });
+  recargar().then(function () { return C.refrescarMias(); }).then(function () { if (app) pintarMias(); });
+  C.vigilar(45000);
+  setInterval(function () { refrescarPagina(); if (app && !E.hecha && E.paso >= 3 && E.paso <= 4 && !(document.activeElement && document.activeElement.closest(".bk-cuerpo"))) pintar(false); }, 60000);
   $$("[data-disponibilidad]").forEach(function (b) { b.setAttribute("role", "button"); b.setAttribute("aria-expanded", "false"); });
 
   /* ── Cabecera, menú del celular y barra de reserva ─────── */
