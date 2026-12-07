@@ -76,7 +76,7 @@ button{font:inherit;cursor:pointer;color:inherit}input,select{font:inherit;color
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;border-radius:6px;padding:3px 7px;letter-spacing:.02em;white-space:nowrap}
 .tag .ic{width:13px;height:13px}
 .tag.nuevo{background:var(--marca);color:#fff}.tag.prep{background:var(--ambar-s);color:var(--ambar-t)}.tag.listo{background:var(--ok-s);color:var(--ok-t)}
-.tag.pago{background:var(--azul-s);color:var(--azul)}.tag.gris{background:var(--linea-s);color:var(--gris)}.tag.canal{background:var(--linea-s);color:var(--tinta-s)}
+.tag.pago{background:var(--azul-s);color:var(--azul)}.tag.gris{background:var(--linea-s);color:var(--gris)}.tag.canal{background:var(--linea-s);color:var(--tinta-s)}.tag.mesa{background:var(--marca);color:#fff;letter-spacing:.04em}
 .tag.pagado{background:var(--ok-s);color:var(--ok-t)}
 .vacioL{text-align:center;color:var(--gris-c);font-size:14px;padding:26px 10px}
 .det{overflow:auto;padding:14px 18px 22px}
@@ -418,10 +418,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
     var m = metodo(p);
     if (m === 'Tarjeta' || m === 'Deuna') return p.pagado ? 'Pagado con ' + (m === 'Tarjeta' ? 'tarjeta' : 'Deuna') : m + ' (esperando el pago)';
     if (m === 'Transferencia') return 'Transferencia (verificar comprobante)';
-    return p.fuente === 'mostrador' ? 'Efectivo · cobrado en caja' : 'Efectivo al recibir';
+    return p.fuente === 'mostrador' ? 'Efectivo · cobrado en caja' : p.fuente === 'mesa' ? 'Efectivo · paga en caja' : 'Efectivo al recibir';
   }
-  function canal(p) { return p.fuente === 'web' ? 'Página web' : p.fuente === 'mostrador' ? 'Mostrador' : 'WhatsApp'; }
-  function canalIc(p) { return p.fuente === 'web' ? IC.web : p.fuente === 'mostrador' ? IC.caja : IC.wa; }
+  function canal(p) { return p.fuente === 'mesa' ? 'QR de mesa' : p.fuente === 'web' ? 'Página web' : p.fuente === 'mostrador' ? 'Mostrador' : 'WhatsApp'; }
+  function canalIc(p) { return p.fuente === 'mesa' ? IC.tienda : p.fuente === 'web' ? IC.web : p.fuente === 'mostrador' ? IC.caja : IC.wa; }
 
   // ---------------- estado ----------------
   var PED = [];                         // [{tok, rec, fac, local?}]
@@ -506,12 +506,13 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
     var prod = Number(p.sub || 0) + Number(p.envase || 0);
     var m = metodo(p).toUpperCase();
     var pago = (m === 'TARJETA' || m === 'DEUNA') && p.pagado ? m + ' - PAGADO' : m;
-    var entrega = p.fuente === 'mostrador' ? (p.modo === 'mesa' ? 'PARA SERVIR' : 'PARA LLEVAR') : dom ? 'A DOMICILIO' : 'RETIRO EN LOCAL';
+    var entrega = p.fuente === 'mesa' ? 'PARA SERVIR' : p.fuente === 'mostrador' ? (p.modo === 'mesa' ? 'PARA SERVIR' : 'PARA LLEVAR') : dom ? 'A DOMICILIO' : 'RETIRO EN LOCAL';
     return '<!doctype html><html><head><meta charset="utf-8"><style>' + cssTk() + '</style></head><body>' +
       '<div class="c rest">' + esc(String(LOC.nombre || '').toUpperCase()) + '</div>' +
       '<div class="c">COMANDA - ' + esc(new Date(rec.aceptado || Date.now()).toLocaleDateString('es-EC', { day: '2-digit', month: '2-digit' }) + ' ' + hora(rec.aceptado || Date.now())) + '</div>' +
       '<div class="row" style="margin:2px 0"><span class="big">' + esc(p.codigo || '') + '</span><span class="b">' + entrega + '</span></div>' +
       '<div class="c">' + esc(canal(p).toUpperCase()) + '</div>' +
+      (p.fuente === 'mesa' ? '<div class="c big" style="margin:2px 0">MESA ' + esc(p.mesa) + '</div>' : '') +
       '<hr class="sep">' + platos + '<hr class="sep">' +
       '<div class="row"><span>Cliente:</span><span class="b">' + esc(p.nombre || '-') + '</span></div>' +
       (p.tel ? '<div class="row"><span>Telefono:</span><span class="b">' + esc(telLocal(p.tel)) + '</span></div>' : '') +
@@ -610,6 +611,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
     return { items: items, nota: nota, envase: envase };
   }
   function esDom(row) { return row.tipo_entrega ? row.tipo_entrega === 'domicilio' : !!row.requiere_ubicacion; }
+  function mesaDe(row) { var m = String(row.conversation_id || '').match(/^mesa:([0-9A-Za-z-]{1,6})$/); return row.tipo_entrega === 'mesa' && m ? m[1] : ''; }
   function estadoDe(row) {
     var e = String(row.estado_pedido || '');
     if (e === 'cancelado' || row.restaurante_rechazado) return 'rechazado';
@@ -645,7 +647,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
       esperaMoto: dom && String(row.estado_pedido) === 'preparando' && !!row.fecha_listo,
       pedido: {
         codigo: row.codigo_pedido || ('#' + row.id), nombre: row.cliente_nombre || 'Cliente', tel: row.cliente_telefono || '',
-        modo: dom ? 'delivery' : 'retiro', fuente: /^web:/.test(String(row.conversation_id || '')) ? 'web' : 'whatsapp',
+        modo: dom ? 'delivery' : mesaDe(row) ? 'mesa' : 'retiro', mesa: mesaDe(row), fuente: mesaDe(row) ? 'mesa' : /^web:/.test(String(row.conversation_id || '')) ? 'web' : 'whatsapp',
         pago: row.metodo_pago || 'Efectivo', pagado: false, items: d.items,
         sub: (isFinite(base) && base > 0 ? base : d.items.reduce(function (s, i) { return s + i.q * i.p; }, 0)) - d.envase, envase: d.envase,
         envio: dom ? Number(row.precio_calculado) || 0 : 0, total: Number(row.monto_total) || 0, nota: d.nota, referencia: ref,
@@ -925,7 +927,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
     if (e === 'nuevo') return '<span class="tag nuevo">NUEVO</span>';
     if (e === 'preparando') return '<span class="tag prep">EN COCINA</span>';
     if (e === 'listo' && dom && rec.esperaMoto) return '<span class="tag listo">LISTO · VA LA MOTO</span>';
-    if (e === 'listo') return '<span class="tag listo">' + (dom ? 'EN CAMINO' : rec.pedido && rec.pedido.fuente === 'mostrador' ? 'LISTO' : 'LISTO PARA RETIRAR') + '</span>';
+    if (e === 'listo') return '<span class="tag listo">' + (dom ? 'EN CAMINO' : rec.pedido && rec.pedido.fuente === 'mostrador' ? 'LISTO' : rec.pedido && rec.pedido.fuente === 'mesa' ? 'LISTO · A LA MESA' : 'LISTO PARA RETIRAR') + '</span>';
     if (e === 'entregado') return '<span class="tag gris">ENTREGADO</span>';
     if (e === 'rechazado') return '<span class="tag gris">' + (rec.cancelado ? 'CANCELADO' : 'NO TOMADO') + '</span>';
     return '';
@@ -939,7 +941,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
       : '<span class="t">' + plata(p.total) + '</span>';
     return '<button class="mini ' + claseEstado(e) + (e === 'nuevo' ? ' late' : '') + (x.tok === SEL ? ' sel' : '') + '" data-sel="' + esc(x.tok) + '">' +
       '<div class="l1"><b>' + esc(p.codigo || '') + '</b>' + tagEstado(x.rec) + t + '</div>' +
-      '<div class="l2"><span class="tag canal">' + canalIc(p) + esc(canal(p)) + '</span><span>' + esc(p.nombre || 'Cliente') + '</span><span>' + hora(x.rec.creado) + '</span></div></button>';
+      '<div class="l2">' + (p.mesa ? '<span class="tag mesa">MESA ' + esc(p.mesa) + '</span>' : '<span class="tag canal">' + canalIc(p) + esc(canal(p)) + '</span>') + '<span>' + esc(p.nombre || 'Cliente') + '</span><span>' + hora(x.rec.creado) + '</span></div></button>';
   }
   function faltaTxt(rec) {
     var fin = (rec.aceptado || Date.now()) + (Number(rec.min) || 15) * 60000, f = fin - Date.now();
@@ -948,7 +950,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
   function lineaTiempo(rec) {
     var h = {}; (rec.hist || []).forEach(function (e) { h[e.e] = e.ts; });
     var dom = rec.pedido && rec.pedido.modo === 'delivery';
-    var pasos = [['Recibido', rec.creado], ['Aceptado', rec.aceptado || h.preparando], [dom ? 'Salió' : 'Listo', h.listo], [dom ? 'Entregado' : 'Retirado', h.entregado]];
+    var pasos = [['Recibido', rec.creado], ['Aceptado', rec.aceptado || h.preparando], [dom ? 'Salió' : 'Listo', h.listo], [dom ? 'Entregado' : rec.pedido && rec.pedido.fuente === 'mesa' ? 'Servido' : 'Retirado', h.entregado]];
     return '<div class="linea"><h4>Seguimiento que ve su cliente</h4><div class="pasos">' + pasos.map(function (s) {
       return '<div class="paso' + (s[1] ? ' ya' : '') + '"><i></i>' + s[0] + '<small>' + (s[1] ? hora(s[1]) : '—') + '</small></div>';
     }).join('') + '</div></div>';
@@ -968,14 +970,14 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
       return '<div class="it"><span class="q">' + esc(i.q) + 'x</span><span class="n">' + esc(i.n) +
         ((i.o && i.o.length) ? '<small>' + esc(i.o.join(' · ')) + '</small>' : '') + '</span><span class="p">' + plata(Number(i.p) * Number(i.q)) + '</span></div>';
     }).join('');
-    var dir = p.fuente === 'mostrador' ? (p.modo === 'mesa' ? 'Para servir en el local' : 'Para llevar') : dom ? (p.referencia ? esc(p.referencia) : 'Envió su ubicación por WhatsApp') : 'El cliente pasa a retirar';
+    var dir = p.fuente === 'mesa' ? 'Llevar el pedido a la mesa ' + esc(p.mesa) : p.fuente === 'mostrador' ? (p.modo === 'mesa' ? 'Para servir en el local' : 'Para llevar') : dom ? (p.referencia ? esc(p.referencia) : 'Envió su ubicación por WhatsApp') : 'El cliente pasa a retirar';
     var fact = p.fuente === 'mostrador' ? 'Venta de mostrador' : (p.factura && /^(\d{10}|\d{13})$/.test(String(p.factura.identificacion || '')) ? 'Factura a nombre de ' + esc(p.factura.razon_social || 'su cliente') : 'Factura a consumidor final');
     var datos =
       '<div class="fila">' + IC.persona + '<span><b>' + esc(p.nombre || 'Cliente') + '</b>' + esc(telLocal(p.tel) || '—') + '</span></div>' +
-      '<div class="fila">' + (dom ? IC.moto : IC.tienda) + '<span><b>' + (p.fuente === 'mostrador' ? 'Mostrador' : dom ? (LOC.envio_modo === 'propio' ? 'A domicilio · su motorizado' : 'A domicilio · moto DEWAN') + (p.moto ? ' · ' + esc(p.moto) : '') : 'Retiro en el local') + '</b>' + dir + '</span></div>' +
+      '<div class="fila">' + (dom ? IC.moto : IC.tienda) + '<span><b>' + (p.fuente === 'mostrador' ? 'Mostrador' : dom ? (LOC.envio_modo === 'propio' ? 'A domicilio · su motorizado' : 'A domicilio · moto DEWAN') + (p.moto ? ' · ' + esc(p.moto) : '') : p.fuente === 'mesa' ? 'Mesa ' + esc(p.mesa) + ' · pidió con el QR' : 'Retiro en el local') + '</b>' + dir + '</span></div>' +
       '<div class="fila">' + IC.tarjeta + '<span><b class="' + (p.pagado || p.fuente === 'mostrador' ? 'okT' : '') + '">' + esc(pagoTxt(p)) + '</b>' + fact + '</span></div>' +
       (/^https:/.test(p.comprobante || '') ? '<div class="fila">' + IC.tarjeta + '<span><b>Comprobante de la transferencia</b><button type="button" class="compMini" data-u="' + esc(p.comprobante) + '" onclick="verComprobante(this.dataset.u)"><img src="' + esc(p.comprobante) + '" alt="Comprobante" loading="lazy"><em>Ver grande</em></button></span></div>'
-        : (metodo(p) === 'Transferencia' && p.fuente === 'web' ? '<div class="fila">' + IC.tarjeta + '<span><b style="color:#B3261E">Sin comprobante</b>Pídale la foto por WhatsApp antes de despachar</span></div>' : '')) +
+        : (metodo(p) === 'Transferencia' && (p.fuente === 'web' || p.fuente === 'mesa') ? '<div class="fila">' + IC.tarjeta + '<span><b style="color:#B3261E">Sin comprobante</b>Pídale la foto por WhatsApp antes de despachar</span></div>' : '')) +
       (p.nota ? '<div class="fila">' + IC.nota + '<span><b>Nota</b>' + esc(p.nota) + '</span></div>' : '') +
       '<div class="tot"><div><span>Productos</span><span>' + plata(Number(p.sub || 0) + Number(p.envase || 0)) + '</span></div>' +
       (dom ? '<div><span>Envío</span><span>' + plata(p.envio) + '</span></div>' : '') +
@@ -999,7 +1001,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
         '<div class="tiempos"><button class="bt ok" data-acc="listo"' + dis + '>' + (dom ? 'Listo · sale el motorizado' : 'Listo para entregar') + '</button>' +
         '<button class="bt sec" data-acc="mas5"' + dis + '>+5 min</button></div>';
     } else if (rec.estado === 'listo') {
-      acc = '<div class="espera" style="color:var(--ok-t)">' + (dom ? (rec.esperaMoto ? 'Listo: la moto DEWAN viene a retirarlo. Su cliente lo sigue en su link.' : 'En camino: su cliente ve la moto en el mapa hasta su puerta.') : p.fuente === 'mostrador' ? 'Listo para entregar en el mostrador.' : 'Su cliente ve que ya puede retirar.') + '</div>' +
+      acc = '<div class="espera" style="color:var(--ok-t)">' + (dom ? (rec.esperaMoto ? 'Listo: la moto DEWAN viene a retirarlo. Su cliente lo sigue en su link.' : 'En camino: su cliente ve la moto en el mapa hasta su puerta.') : p.fuente === 'mostrador' ? 'Listo para entregar en el mostrador.' : p.fuente === 'mesa' ? 'Llévelo a la mesa ' + esc(p.mesa) + '. Su cliente ve en el celular que ya va.' : 'Su cliente ve que ya puede retirar.') + '</div>' +
         ((x.local || !dom) ? '<div class="fil2"><button class="bt sec chico" data-acc="entregado">Marcar entregado</button></div>' : '');
     } else if (rec.estado === 'rechazado') {
       acc = x.local ? '<div class="tiempos"><button class="bt sec" data-acc="reiniciar">Volver a tomarlo</button></div>'
@@ -1008,7 +1010,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
     if (rec.estado === 'preparando' || rec.estado === 'listo') acc += cancelarHTML(x, dom);
     var esp = rec.estado === 'nuevo' ? ' · esperando <b class="num" data-esp="' + (rec.pagadoEn || rec.creado) + '">' + mmss(Date.now() - (rec.pagadoEn || rec.creado)) + '</b>' : '';
     return '<section class="card borde ' + claseEstado(rec.estado) + (x.llega ? ' llega' : '') + '">' +
-      '<div class="ch"><div><div class="cod">' + esc(p.codigo || '') + '</div><div class="quien"><span class="tag canal">' + canalIc(p) + esc(canal(p)) + '</span>' + cuenta(p) + (cuenta(p) === 1 ? ' producto' : ' productos') + '</div></div>' +
+      '<div class="ch"><div><div class="cod">' + esc(p.codigo || '') + '</div><div class="quien">' + (p.mesa ? '<span class="tag mesa">MESA ' + esc(p.mesa) + '</span>' : '') + '<span class="tag canal">' + canalIc(p) + esc(canal(p)) + '</span>' + cuenta(p) + (cuenta(p) === 1 ? ' producto' : ' productos') + '</div></div>' +
       '<div class="der">' + tagEstado(rec) + '<span class="hace">Entró a las ' + hora(rec.creado) + esp + '</span></div></div>' +
       '<div class="cb"><div class="items">' + items + '</div><div class="datos">' + datos + '</div></div>' +
       '<div class="acc">' + acc + '</div>' + (rec.estado !== 'rechazado' && rec.estado !== 'pago' ? lineaTiempo(rec) : '') + '</section>' +
@@ -1152,7 +1154,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
       var k = tel || nombre || 'mostrador'; var c = M[k] || (M[k] = { n: nombre || 'Cliente', tel: tel, ped: 0, tot: 0, ult: 0, canal: can });
       c.ped++; c.tot += Number(total || 0); if (t > c.ult) { c.ult = t; c.canal = can; if (nombre) c.n = nombre; }
     }
-    HIST.filter(vale).forEach(function (row) { sumar(row.cliente_telefono, row.cliente_nombre, row.monto_total, msDe(row.fecha_creacion) || msDe(row.created_at), /^web:/.test(String(row.conversation_id || '')) ? 'Página web' : 'WhatsApp'); });
+    HIST.filter(vale).forEach(function (row) { sumar(row.cliente_telefono, row.cliente_nombre, row.monto_total, msDe(row.fecha_creacion) || msDe(row.created_at), /^mesa:/.test(String(row.conversation_id || '')) ? 'QR de mesa' : /^web:/.test(String(row.conversation_id || '')) ? 'Página web' : 'WhatsApp'); });
     LOCALES.forEach(function (x) { var p = x.rec.pedido || {}; if (x.rec.estado !== 'rechazado' && p.tel) sumar(p.tel, p.nombre, p.total, x.rec.creado, 'Mostrador'); });
     var L = Object.keys(M).map(function (k) { return M[k]; }).sort(function (a, b) { return b.ult - a.ult; });
     $v.innerHTML = '<div class="kpis">' + kpi('Clientes', L.length, 'últimos 90 días') + kpi('Pedidos', L.reduce(function (s, c) { return s + c.ped; }, 0), '') +
