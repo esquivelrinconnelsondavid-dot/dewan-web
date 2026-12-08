@@ -630,7 +630,12 @@
     '76be3a55-f8f9-5946-b90f-fb267382287a': [{ banco: 'Banco Pichincha', tipo: '', numero: '6323126200', titular: 'Byron Parra', identificacion: '0603452327' }],
     // Bellavista Burguer (30-nov-2026): la misma cuenta para Sur y Norte
     '458eb56c-137d-41c8-98c4-c6a2b5c6a129': [{ banco: 'Banco Pichincha', tipo: 'Ahorros', numero: '2211989937', titular: 'Trujillo Ruiz Sandro Paul', identificacion: '' }],
-    '3019550b-51cc-4e72-a243-690974b0b1bc': [{ banco: 'Banco Pichincha', tipo: 'Ahorros', numero: '2211989937', titular: 'Trujillo Ruiz Sandro Paul', identificacion: '' }]
+    '3019550b-51cc-4e72-a243-690974b0b1bc': [{ banco: 'Banco Pichincha', tipo: 'Ahorros', numero: '2211989937', titular: 'Trujillo Ruiz Sandro Paul', identificacion: '' }],
+    // Pizzería El Chacarero (8-dic-2026): las 2 cuentas de su arte «Pago por transferencia»
+    '8ea8cf7d-d1bc-500d-b931-5de90de0b1e1': [
+      { banco: 'Banco Pichincha', tipo: 'Corriente', numero: '3144566104', titular: 'Guadalupe Rodriguez', identificacion: '0601974678' },
+      { banco: 'Banco del Pacífico', tipo: 'Corriente', numero: '7639007', titular: 'Guadalupe Rodriguez', identificacion: '0601974678' }
+    ]
   };
   var API_SIS = 'https://n8n.dewansas.com/webhook/sistema-pedido-web', COMP_EST = { subiendo: false, err: '' };
   function postSis(b) { return fetch(API_SIS, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }); }
