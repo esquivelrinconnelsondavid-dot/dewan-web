@@ -141,6 +141,13 @@ section>p{margin:0 0 4px;font-size:13px;color:var(--muted)}
 .gpsx a,.gpsx button{color:var(--brand);font-weight:600;text-decoration:underline}
 .cta{margin:10px 0;padding:12px;border-radius:12px;background:var(--soft);font-size:13.5px}
 .cta b{display:block}
+.cuentas>p{margin:0 0 4px}
+.cuenta{padding:10px 0 2px;border-top:1px solid #DCE3EB;margin-top:8px}
+.dato{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.dato strong{font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.tit{color:var(--muted);margin-top:4px}
+.copiar{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:7px 13px;border-radius:999px;border:1.5px solid var(--brand);background:#fff;color:var(--brand);font-weight:700;font-size:13px}
+.copiar.hecho{background:var(--ok);border-color:var(--ok);color:#fff}
 .file{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:14px;border:2px dashed #9DB3C9;font-weight:700;color:var(--ink);cursor:pointer}
 .file input{position:absolute;width:1px;height:1px;opacity:0}
 .file img{width:52px;height:52px;border-radius:8px;object-fit:cover}
@@ -443,9 +450,30 @@ function leerComprobante(file, listo) {
 function cuentasHtml() {
   var cs = CFG.cuentas || [];
   if (!cs.length) return '<div class="cta">Transfiera el total y suba aquí la foto del comprobante.<br>¿No tiene los datos de la cuenta? Escríbanos al <a href="https://wa.me/' + CFG.wa + '?text=' + encodeURIComponent('Hola, ¿me pasan los datos de la cuenta para transferir mi pedido?') + '" target="_blank" rel="noopener">098 346 5053</a>.</div>';
-  return '<div class="cta">' + cs.map(function (c) {
-    return '<b>' + esc(c.banco || '') + (c.tipo ? ' · ' + esc(c.tipo) : '') + '</b>Cuenta ' + esc(c.numero || '') + (c.titular ? '<br>' + esc(c.titular) : '') + (c.identificacion ? ' · C.I. ' + esc(c.identificacion) : '');
-  }).join('<br><br>') + '</div>';
+  // 8-dic-2026 (David): botón «Copiar» en la cuenta y en la cédula, para que el cliente pegue en su banco sin salir de la página
+  var btn = function (v, que) { return '<button type="button" class="copiar" data-copiar="' + esc(v) + '" data-que="' + que + '" aria-label="Copiar ' + que + ' ' + esc(v) + '">' + COPY + '<span>Copiar</span></button>'; };
+  return '<div class="cta cuentas"><p>Transfiera el total a esta cuenta y suba aquí la foto del comprobante.</p>' + cs.map(function (c) {
+    var num = String(c.numero || '').replace(/\s/g, ''), ci = String(c.identificacion || '').replace(/\s/g, '');
+    return '<div class="cuenta"><b>' + esc(c.banco || '') + (c.tipo ? ' · ' + esc(c.tipo) : '') + '</b>' +
+      '<div class="dato"><span>Cuenta <strong>' + esc(num) + '</strong></span>' + btn(num, 'la cuenta') + '</div>' +
+      (c.titular ? '<div class="tit">' + esc(c.titular) + '</div>' : '') +
+      (ci ? '<div class="dato"><span>C.I. <strong>' + esc(ci) + '</strong></span>' + btn(ci, 'la cédula') + '</div>' : '') + '</div>';
+  }).join('') + '</div>';
+}
+var COPY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+function copiar(b) {
+  var v = b.dataset.copiar, ok = function () {
+    var s = $('span', b); if (s) s.textContent = 'Copiado'; b.classList.add('hecho');
+    setTimeout(function () { if (s) s.textContent = 'Copiar'; b.classList.remove('hecho'); }, 1800);
+    toast(b.dataset.que === 'la cédula' ? 'Cédula copiada' : 'Número de cuenta copiado');
+  };
+  var viejo = function () { // celulares viejos o sin permiso: copia con un cuadro de texto escondido
+    var t = document.createElement('textarea'); t.value = v; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0, v.length);
+    var r = false; try { r = document.execCommand('copy'); } catch (e) {} t.remove();
+    if (r) ok(); else toast('Mantenga presionado el número para copiarlo');
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(v).then(ok, viejo); else viejo();
 }
 
 var enviando = false;
@@ -558,6 +586,7 @@ function listo(r) {
 document.addEventListener('click', function (e) {
   var fi = e.target.closest('.ph img, .hero img');
   if (fi) { var b = fi.closest('.ph, .hero').querySelector('[data-add]'); if (b) return abrirFoto(b.dataset.add, fi.currentSrc || fi.src); }
+  var cb = e.target.closest('[data-copiar]'); if (cb) return copiar(cb);
   var t = e.target.closest('button,[data-close]'); if (!t) return;
   if (t.matches('[data-close]')) return closeSheet();
   if (t.dataset.add) { var it = byId[t.dataset.add]; if (!it || !it.ok) return toast('Agotado hoy'); return it.op.length ? openOptions(it) : addItem(it, []); }
