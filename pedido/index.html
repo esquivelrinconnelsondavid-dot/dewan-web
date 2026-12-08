@@ -791,7 +791,7 @@
         ctas.map(function (c) {
           return '<div><span>Banco</span><b>' + esc(c.banco) + '</b></div>' + (c.tipo ? '<div><span>Tipo</span><b>' + esc(c.tipo) + '</b></div>' : '') +
             '<div><span>Cuenta</span><b class="num">' + esc(c.numero) + '</b><button type="button" data-copiar="' + esc(c.numero) + '">Copiar</button></div>' +
-            '<div><span>Titular</span><b>' + esc(c.titular) + '</b></div>' + (c.identificacion ? '<div><span>Cédula</span><b class="num">' + esc(c.identificacion) + '</b></div>' : '');
+            '<div><span>Titular</span><b>' + esc(c.titular) + '</b></div>' + (c.identificacion ? '<div><span>Cédula</span><b class="num">' + esc(c.identificacion) + '</b><button type="button" data-copiar="' + esc(c.identificacion) + '">Copiar</button></div>' : '');
         }).join('') +
         '<label class="subir-comp' + (yaComp ? ' ok' : '') + '" for="segComp">' +
         (COMP_EST.subiendo ? 'Subiendo su comprobante…' : yaComp ? 'Cambiar la foto del comprobante' : 'Subir foto del comprobante') + '</label>' +
