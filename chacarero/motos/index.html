@@ -168,11 +168,13 @@ function itemsDe(det) {
 function leer() {
   if (OCUPADO) return;
   sb('/pedidos_sistema?select=id,codigo_pedido,cliente_nombre,cliente_telefono,direccion_entrega,ubicacion_lat,ubicacion_lng,detalle_pedido,monto_total,precio_calculado,' +
-     'metodo_pago,comprobante_url,estado_pedido,restaurante_aceptado_at,tiempo_preparacion,timer_lanzamiento,fecha_listo,fecha_en_camino,fecha_entregado,nombre_moto,telefono_moto,fecha_creacion' +
-     '&restaurante_id=eq.' + CFG.rid + '&tipo_entrega=eq.domicilio&restaurante_aceptado=is.true&restaurante_rechazado=is.false&estado_pedido=neq.cancelado' +
+     'metodo_pago,comprobante_url,estado_pedido,restaurante_aceptado,restaurante_aceptado_at,tiempo_preparacion,timer_lanzamiento,fecha_listo,fecha_en_camino,fecha_entregado,nombre_moto,telefono_moto,fecha_creacion' +
+     '&restaurante_id=eq.' + CFG.rid + '&tipo_entrega=eq.domicilio&restaurante_rechazado=is.false&estado_pedido=neq.cancelado' +
      '&fecha_creacion=gte.' + encodeURIComponent(inicioDiaEC()) + '&order=fecha_creacion.asc&limit=200')
     .then(function (rows) {
-      ONLINE = true; PED = rows || [];
+      // 9-dic-2026 (David: «quiero que me aparezca el pedido sin que ellos acepten»): sale y suena apenas entra, aunque el local no lo
+      // haya aceptado; solo la transferencia que todavía no subió el comprobante espera (igual que en el panel: no es pedido aún)
+      ONLINE = true; PED = (rows || []).filter(function (p) { return p.restaurante_aceptado || !/transf/i.test(String(p.metodo_pago || '')) || !!p.comprobante_url; });
       var libres = PED.filter(function (p) { return libre(p) && p.estado_pedido !== 'entregado' && p.estado_pedido !== 'en_camino'; }).map(function (p) { return p.id; });
       if (VISTOS) { var nuevos = libres.filter(function (id) { return VISTOS.indexOf(id) === -1; }); if (nuevos.length) avisarNuevo(nuevos.length); }
       VISTOS = (VISTOS || []).concat(libres.filter(function (id) { return (VISTOS || []).indexOf(id) === -1; }));
@@ -198,14 +200,16 @@ function tarjeta(p, modo) {
   var d = itemsDe(p.detalle_pedido), e = p.estado_pedido, dir = String(p.direccion_entrega || '').replace(/\s*·?\s*https?:\/\/\S+/g, '').replace(/^Ubicaci[oó]n GPS del cliente$/i, '').trim();
   var lat = Number(p.ubicacion_lat), lng = Number(p.ubicacion_lng), hay = isFinite(lat) && isFinite(lng) && lat !== 0;
   var listo = e === 'listo' || !!p.fecha_listo, fin = p.timer_lanzamiento ? hora(p.timer_lanzamiento) : '';
-  var tag = e === 'en_camino' ? '<span class="tag cam">En camino</span>' : e === 'entregado' ? '<span class="tag gris">Entregado</span>' : listo ? '<span class="tag lis">Listo en cocina</span>' : '<span class="tag coc">En cocina' + (fin ? ' · ' + fin : '') + '</span>';
+  var acepto = !!p.restaurante_aceptado || e === 'en_camino' || e === 'entregado';
+  var tag = e === 'en_camino' ? '<span class="tag cam">En camino</span>' : e === 'entregado' ? '<span class="tag gris">Entregado</span>' : !acepto ? '<span class="tag gris">Esperando al local</span>' : listo ? '<span class="tag lis">Listo en cocina</span>' : '<span class="tag coc">En cocina' + (fin ? ' · ' + fin : '') + '</span>';
   var transf = /transf/i.test(String(p.metodo_pago || ''));
   var cobro = transf ? (p.comprobante_url ? '<div class="cobro tr"><span>Pagó por transferencia</span><span>No cobrar</span></div>' : '<div class="cobro pend"><span>Transferencia sin comprobante: confirme con el local</span></div>')
     : '<div class="cobro ef"><span>Cobrar en efectivo</span><b>' + plata(p.monto_total) + '</b></div>';
   var tel = telLocal(p.cliente_telefono);
   var acc = '';
   if (modo === 'libre') acc = '<button type="button" class="big" data-acc="tomar" data-id="' + p.id + '">Lo llevo yo</button>';
-  else if (modo === 'mio' && e !== 'en_camino' && e !== 'entregado') acc = '<button type="button" class="big" data-acc="sali" data-id="' + p.id + '">Salí con el pedido</button>' +
+  else if (modo === 'mio' && e !== 'en_camino' && e !== 'entregado') acc = (acepto ? '<button type="button" class="big" data-acc="sali" data-id="' + p.id + '">Salí con el pedido</button>'
+      : '<button type="button" class="big" disabled>Espere que el local lo acepte</button>') +
     '<button type="button" class="big sec" data-acc="soltar" data-id="' + p.id + '">Ya no lo llevo</button>';
   else if (modo === 'mio' && e === 'en_camino') acc = '<button type="button" class="big ok" data-acc="entregue" data-id="' + p.id + '">Entregué el pedido</button>';
   return '<article class="ped' + (modo === 'libre' ? ' nuevo' : '') + '"><div class="cab"><span class="cod">' + esc(p.codigo_pedido || '#' + p.id) + '</span>' + tag + '<span class="t">' + hora(p.fecha_creacion) + '</span></div>' +
