@@ -713,6 +713,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
       var base = row.timer_lanzamiento ? Date.parse(row.timer_lanzamiento) : Date.now(); var desde = base < Date.now() ? Date.now() : base;
       return patchPedido(row.id, { timer_lanzamiento: new Date(desde + 5 * 60000).toISOString(), tiempo_preparacion: (Number(row.tiempo_preparacion) || 0) + 5 });
     }
+    if (acc === 'listo' && dom && (row.envio_modo || LOC.envio_modo) === 'propio') return patchPedido(row.id, { fecha_listo: iso }); // espera a su motorizado
+    if (acc === 'salio') return patchPedido(row.id, { estado_pedido: 'en_camino', fecha_en_camino: iso });
     if (acc === 'listo') {
       if (dom && (row.envio_modo || LOC.envio_modo || 'dewan') === 'dewan') { // la entrega la hace una moto DEWAN: que venga YA
         return patchPedido(row.id, { fecha_listo: iso }).then(function (r) {
@@ -723,7 +725,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
       return patchPedido(row.id, dom ? { estado_pedido: 'en_camino', fecha_en_camino: iso } : { estado_pedido: 'listo', fecha_listo: iso })
         .then(function (r) { avisar('sistema-salio', { pedido_id: row.id, evento: dom ? 'salio' : 'listo' }); return r; });
     }
-    if (acc === 'entregado') return patchPedido(row.id, { estado_pedido: 'entregado' });
+    if (acc === 'entregado') return patchPedido(row.id, { estado_pedido: 'entregado', fecha_entregado: iso });
     // CANCELAR un pedido YA aceptado (igual que cancelarPedidoAceptado del panel de siempre): queda 'cancelado' con el motivo, SIN
     // mensaje automático (el cliente ya lo habló con el local) y, si iba con moto DEWAN, también se cancela el gemelo para que no salga.
     if (acc === 'cancelar') {
@@ -959,7 +961,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
     if (e === 'nuevo') return '<span class="tag nuevo">' + (rec.pedido && rec.pedido.reserva ? 'NUEVA RESERVA' : 'NUEVO') + '</span>';
     if (e === 'reserva') return '<span class="tag listo">RESERVA CONFIRMADA</span>';
     if (e === 'preparando') return '<span class="tag prep">EN COCINA</span>';
-    if (e === 'listo' && dom && rec.esperaMoto) return '<span class="tag listo">LISTO · VA LA MOTO</span>';
+    if (e === 'listo' && dom && rec.esperaMoto) return '<span class="tag listo">' + (LOC.envio_modo === 'propio' ? 'LISTO · ESPERA SU MOTO' : 'LISTO · VA LA MOTO') + '</span>';
     if (e === 'listo') return '<span class="tag listo">' + (dom ? 'EN CAMINO' : rec.pedido && rec.pedido.fuente === 'mostrador' ? 'LISTO' : rec.pedido && rec.pedido.fuente === 'mesa' ? 'LISTO · A LA MESA' : 'LISTO PARA RETIRAR') + '</span>';
     if (e === 'entregado') return '<span class="tag gris">' + (rec.pedido && rec.pedido.reserva ? 'LLEGARON' : 'ENTREGADO') + '</span>';
     if (e === 'rechazado') return '<span class="tag gris">' + (rec.cancelado ? 'CANCELADO' : 'NO TOMADO') + '</span>';
@@ -1040,7 +1042,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
         '<div class="tiempos"><button class="bt ok" data-acc="listo"' + dis + '>' + (dom ? 'Listo · sale el motorizado' : 'Listo para entregar') + '</button>' +
         '<button class="bt sec" data-acc="mas5"' + dis + '>+5 min</button></div>';
     } else if (rec.estado === 'listo') {
-      acc = '<div class="espera" style="color:var(--ok-t)">' + (dom ? (rec.esperaMoto ? 'Listo: la moto DEWAN viene a retirarlo. Su cliente lo sigue en su link.' : 'En camino: su cliente ve la moto en el mapa hasta su puerta.') : p.fuente === 'mostrador' ? 'Listo para entregar en el mostrador.' : p.fuente === 'mesa' ? 'Llévelo a la mesa ' + esc(p.mesa) + '. Su cliente ve en el celular que ya va.' : 'Su cliente ve que ya puede retirar.') + '</div>' +
+      var propio = dom && !x.local && x.row && (x.row.envio_modo || LOC.envio_modo) === 'propio';
+      if (propio) acc = '<div class="espera" style="color:var(--ok-t)">' + (rec.esperaMoto ? 'Listo: ' + (p.moto ? esc(p.moto) + ' lo retira.' : 'espera a su motorizado.') + ' Él marca «Salí» y «Entregué» en su página de motorizados.' : 'En camino con ' + (p.moto ? esc(p.moto) : 'su motorizado') + '. Su cliente lo sigue en su link.') + '</div>' +
+        '<div class="fil2">' + (rec.esperaMoto ? '<button class="bt sec chico" data-acc="salio">Ya salió</button>' : '') + '<button class="bt sec chico" data-acc="entregado">Marcar entregado</button></div>';
+      else acc = '<div class="espera" style="color:var(--ok-t)">' + (dom ? (rec.esperaMoto ? 'Listo: la moto DEWAN viene a retirarlo. Su cliente lo sigue en su link.' : 'En camino: su cliente ve la moto en el mapa hasta su puerta.') : p.fuente === 'mostrador' ? 'Listo para entregar en el mostrador.' : p.fuente === 'mesa' ? 'Llévelo a la mesa ' + esc(p.mesa) + '. Su cliente ve en el celular que ya va.' : 'Su cliente ve que ya puede retirar.') + '</div>' +
         ((x.local || !dom) ? '<div class="fil2"><button class="bt sec chico" data-acc="entregado">Marcar entregado</button></div>' : '');
     } else if (rec.estado === 'reserva') {
       acc = '<div class="espera" style="color:var(--ok-t)">Reserva confirmada. Su cliente la ve en su link.' + ((p.items || []).length ? ' Tenga el pedido listo para las ' + esc(p.reserva.h) + ' (imprima la comanda cuando la cocina lo vaya a preparar).' : '') + '</div>' +

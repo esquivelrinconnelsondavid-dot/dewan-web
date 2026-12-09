@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Motorizados · El Chacarero</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1C1B1A">
+<link rel="icon" href="../fotos/logo.jpg">
+<link rel="apple-touch-icon" href="../fotos/logo.jpg">
+<style>
+/* MOTORIZADOS DE EL CHACARERO (9-dic-2026, David: «el link para los motorizados de ellos, donde aparezca la app de motos»).
+   Con la cara de la app de motos DEWAN, pero SOLO con los pedidos a domicilio de El Chacarero (reparten con sus motos):
+   «Lo llevo yo» -> «Salí con el pedido» -> «Entregué». El cliente lo ve en su link. No toca el reparto de las motos DEWAN.
+   Se entra con el link que tiene la clave (?k=); la clave queda guardada en el celular. */
+:root{--bg:#F6F4F1;--card:#fff;--ink:#1C1B1A;--muted:#6B655F;--line:#E6E1DA;--brand:#CF3A12;--brand-s:#FBEAE3;--ok:#15703F;--ok-s:#E5F2EA;--warn:#8A4B0F;--warn-s:#FBF1DF;--bad:#B3261E}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:40px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 16px calc(12px);padding-top:calc(12px + env(safe-area-inset-top,0px));background:var(--ink);color:#fff}
+.top img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff;flex:none}
+.top b{display:block;font-size:16px;line-height:1.2}
+.top small{display:block;font-size:12.5px;color:#C9C3BC}
+.top .est{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:#C9C3BC;white-space:nowrap}
+.top .est i{width:8px;height:8px;border-radius:50%;background:#5BC08A}
+.top .est.off i{background:#E8431A}
+.aviso{margin:12px 16px 0;padding:11px 14px;border-radius:12px;background:var(--warn-s);color:var(--warn);font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:10px}
+.aviso button{margin-left:auto;flex:none;padding:7px 12px;border-radius:999px;background:var(--warn);color:#fff;font-size:13px;font-weight:700}
+.resumen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 16px 0}
+.resumen div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.resumen span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.resumen b{display:block;font-size:20px;font-variant-numeric:tabular-nums;margin-top:2px}
+h2{margin:20px 16px 8px;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+.vacio{margin:0 16px;padding:22px 16px;border-radius:14px;border:1.5px dashed var(--line);text-align:center;color:var(--muted);font-size:14px}
+.ped{margin:0 16px 10px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ped.nuevo{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-s)}
+.ped .cab{display:flex;align-items:center;gap:10px;padding:12px 14px 0}
+.ped .cod{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.tag.coc{background:var(--warn-s);color:var(--warn)}.tag.lis{background:var(--ok-s);color:var(--ok)}.tag.cam{background:var(--brand-s);color:var(--brand)}.tag.gris{background:#EFEBE6;color:var(--muted)}
+.ped .cab .t{margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ped .cuerpo{padding:8px 14px 12px}
+.fila{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.fila svg{flex:none;margin-top:1px;color:var(--muted)}
+.fila b{display:block}
+.fila span{color:var(--muted);font-size:14px}
+.items{margin:4px 0 0;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:14px}
+.items div{display:flex;gap:8px;padding:2px 0}
+.items .q{font-weight:800;color:var(--brand);min-width:26px}
+.items small{display:block;color:var(--muted);font-size:12.5px}
+.cobro{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;font-weight:700}
+.cobro.ef{background:var(--warn-s);color:var(--warn)}.cobro.tr{background:var(--ok-s);color:var(--ok)}.cobro.pend{background:#FDECEA;color:var(--bad)}
+.cobro b{font-size:20px;font-variant-numeric:tabular-nums}
+.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.btns a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;border-radius:12px;border:1.5px solid var(--line);font-size:12.5px;font-weight:700;text-decoration:none;text-align:center}
+.big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:15px;border-radius:14px;background:var(--brand);color:#fff;font-weight:800;font-size:16px}
+.big.ok{background:var(--ok)}
+.big.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line);font-weight:700;font-size:14px;padding:11px}
+.big:disabled{opacity:.5;cursor:not-allowed}
+.quien{margin-top:8px;font-size:13.5px;color:var(--muted)}
+.otro{display:flex;align-items:center;gap:10px;margin:0 16px 8px;padding:10px 14px;border-radius:12px;background:#EFEBE6;color:var(--muted);font-size:13.5px}
+.otro b{color:var(--ink)}
+.otro span:last-child{margin-left:auto}
+.form{margin:24px 16px;padding:20px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.form h1{margin:0 0 4px;font-size:21px}
+.form p{margin:0 0 14px;color:var(--muted)}
+.fld{display:block;margin:12px 0}
+.fld span{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.fld input{width:100%;padding:13px 12px;border-radius:12px;border:1.5px solid var(--line);font:inherit;background:#fff;color:var(--ink)}
+.err{color:var(--bad);font-weight:600;font-size:13.5px;margin:8px 0 0}
+.pie{margin:26px 16px 0;text-align:center;color:var(--muted);font-size:12.5px}
+.pie button{text-decoration:underline;text-underline-offset:3px;font-size:12.5px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--ink);color:#fff;padding:11px 16px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+</style>
+</head>
+<body>
+<noscript><p style="margin:24px 16px">Esta página necesita JavaScript para mostrar los pedidos. Ábrala en Chrome.</p></noscript>
+<div class="app" id="app"></div>
+<script>
+(function () {
+'use strict';
+var CFG = {
+  rid: '8ea8cf7d-d1bc-500d-b931-5de90de0b1e1', nombre: 'El Chacarero', waLocal: '593983189661',
+  sb: 'https://wfpdtjmmrhhfuxayvpzu.supabase.co/rest/v1',
+  anon: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmcGR0am1tcmhoZnV4YXl2cHp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMwNzE1NDksImV4cCI6MjA4ODY0NzU0OX0.Iyeogfs5AIiVrM5agXuMZsgFrud460OYvn0zkYgJH0s',
+  hash: '6046067a731f0931e1843a8669523a5f16cac7f191800888c9fd8c93ef6f7c4e' // sha256 de 'chacarero-motos:' + clave: la clave va solo en el link, no aquí
+};
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+var plata = function (n) { return '$' + Number(n || 0).toFixed(2).replace('.', ','); };
+var ls = { get: function (k) { try { return JSON.parse(localStorage.getItem('chm-' + k)); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem('chm-' + k, JSON.stringify(v)); } catch (e) {} } };
+var hora = function (iso) { var d = new Date(iso); return isNaN(d) ? '' : ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
+var telLocal = function (t) { t = String(t || '').replace(/\D/g, ''); return /^593\d{9}$/.test(t) ? '0' + t.slice(3) : t; };
+var telInt = function (t) { t = String(t || '').replace(/\D/g, ''); return /^0\d{9}$/.test(t) ? '593' + t.slice(1) : t; };
+var IC = {
+  pin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  per: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  nota: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+  mapa: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+  tel: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  wa: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.5 11.6a8.6 8.6 0 0 1-12.7 7.6L3.5 20.5l1.3-4.1a8.6 8.6 0 1 1 15.7-4.8z"/></svg>'
+};
+var app = $('#app');
+var K = (location.search.match(/[?&]k=([A-Za-z0-9]{6,40})/) || [])[1] || ls.get('k') || '';
+var YO = ls.get('yo') || null; // { nombre, cel }
+var PED = [], VISTOS = null, OCUPADO = false, ONLINE = true, SONIDO = !!ls.get('sonido'), MSG = '';
+
+function sha256(t) {
+  if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error('sin crypto'));
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); });
+}
+function sb(path, opts) {
+  opts = opts || {};
+  var h = { apikey: CFG.anon, Authorization: 'Bearer ' + CFG.anon };
+  if (opts.body) { h['Content-Type'] = 'application/json'; h.Prefer = 'return=representation'; }
+  var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+  return fetch(CFG.sb + path, { method: opts.method || 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { clearTimeout(t); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+}
+var tt;
+function toast(m) {
+  var el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = m; el.hidden = false; clearTimeout(tt); tt = setTimeout(function () { el.hidden = true; }, 2600);
+}
+
+/* ---------- entrada: link con clave + quién es ---------- */
+function sinAcceso() {
+  app.innerHTML = '<div class="form"><h1>Link no válido</h1><p>Pídale al local el link de los motorizados de ' + esc(CFG.nombre) + ' y ábralo otra vez.</p></div>';
+}
+function pedirNombre(err) {
+  app.innerHTML = cabecera() + '<div class="form"><h1>¿Quién es usted?</h1><p>Su nombre y celular le salen al cliente cuando usted lleva su pedido.</p>' +
+    '<label class="fld"><span>Su nombre</span><input id="yNom" autocomplete="name" maxlength="40" value="' + esc((YO || {}).nombre || '') + '"></label>' +
+    '<label class="fld"><span>Su celular</span><input id="yCel" inputmode="tel" autocomplete="tel" placeholder="09…" maxlength="13" value="' + esc((YO || {}).cel || '') + '"></label>' +
+    (err ? '<p class="err" role="alert">' + esc(err) + '</p>' : '') + '<button type="button" class="big" id="yOk">Entrar</button></div>';
+  $('#yOk').onclick = function () {
+    var n = $('#yNom').value.replace(/\s+/g, ' ').trim(), c = $('#yCel').value.replace(/\D/g, '');
+    if (n.length < 2) return pedirNombre('Escriba su nombre.');
+    if (!/^09\d{8}$/.test(c)) return pedirNombre('Escriba su celular de 10 dígitos (09…).');
+    YO = { nombre: n, cel: c }; ls.set('yo', YO); arrancar();
+  };
+}
+function cabecera() {
+  return '<header class="top"><img src="../fotos/logo.jpg" alt=""><div><b>Motorizados</b><small>' + esc(CFG.nombre) + (YO ? ' · ' + esc(YO.nombre) : '') + '</small></div>' +
+    '<span class="est' + (ONLINE ? '' : ' off') + '"><i></i>' + (ONLINE ? 'En línea' : 'Sin conexión') + '</span></header>';
+}
+
+/* ---------- pedidos ---------- */
+function inicioDiaEC() { var d = new Date(Date.now() - 5 * 3600000); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 5)).toISOString(); }
+function esMio(p) { return !!YO && telLocal(p.telefono_moto) === YO.cel; }
+function libre(p) { return !String(p.nombre_moto || '').trim(); }
+function itemsDe(det) {
+  var it = [], nota = '';
+  String(det || '').split('\n').forEach(function (l) {
+    l = l.trim(); if (!l) return;
+    var m = l.match(/^(\d+)\s*[xX×]\s*(.+?)(?:\s*[—–-]\s*\$?\s*([\d.,]+))?$/);
+    if (m) { it.push({ q: m[1], n: m[2], o: [] }); return; }
+    if (/^📝/.test(l)) { nota = l.replace(/^📝\s*/, ''); return; }
+    if (/^🥣/.test(l) && it.length) it[it.length - 1].o.push(l.replace(/^🥣\s*/, ''));
+  });
+  return { it: it, nota: nota };
+}
+function leer() {
+  if (OCUPADO) return;
+  sb('/pedidos_sistema?select=id,codigo_pedido,cliente_nombre,cliente_telefono,direccion_entrega,ubicacion_lat,ubicacion_lng,detalle_pedido,monto_total,precio_calculado,' +
+     'metodo_pago,comprobante_url,estado_pedido,restaurante_aceptado_at,tiempo_preparacion,timer_lanzamiento,fecha_listo,fecha_en_camino,fecha_entregado,nombre_moto,telefono_moto,fecha_creacion' +
+     '&restaurante_id=eq.' + CFG.rid + '&tipo_entrega=eq.domicilio&restaurante_aceptado=is.true&restaurante_rechazado=is.false&estado_pedido=neq.cancelado' +
+     '&fecha_creacion=gte.' + encodeURIComponent(inicioDiaEC()) + '&order=fecha_creacion.asc&limit=200')
+    .then(function (rows) {
+      ONLINE = true; PED = rows || [];
+      var libres = PED.filter(function (p) { return libre(p) && p.estado_pedido !== 'entregado' && p.estado_pedido !== 'en_camino'; }).map(function (p) { return p.id; });
+      if (VISTOS) { var nuevos = libres.filter(function (id) { return VISTOS.indexOf(id) === -1; }); if (nuevos.length) avisarNuevo(nuevos.length); }
+      VISTOS = (VISTOS || []).concat(libres.filter(function (id) { return (VISTOS || []).indexOf(id) === -1; }));
+      pintar();
+    }).catch(function () { ONLINE = false; pintar(); });
+}
+var ctxAudio = null;
+function pitar() {
+  try {
+    ctxAudio = ctxAudio || new (window.AudioContext || window.webkitAudioContext)();
+    [0, .28, .56].forEach(function (t) { var o = ctxAudio.createOscillator(), g = ctxAudio.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ctxAudio.destination);
+      g.gain.setValueAtTime(.0001, ctxAudio.currentTime + t); g.gain.exponentialRampToValueAtTime(.4, ctxAudio.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, ctxAudio.currentTime + t + .22);
+      o.start(ctxAudio.currentTime + t); o.stop(ctxAudio.currentTime + t + .24); });
+  } catch (e) { /* sin sonido */ }
+}
+function avisarNuevo(n) {
+  if (SONIDO) pitar();
+  if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+  toast(n === 1 ? 'Hay un pedido nuevo para llevar' : 'Hay ' + n + ' pedidos nuevos para llevar');
+}
+
+function tarjeta(p, modo) {
+  var d = itemsDe(p.detalle_pedido), e = p.estado_pedido, dir = String(p.direccion_entrega || '').replace(/\s*·?\s*https?:\/\/\S+/g, '').replace(/^Ubicaci[oó]n GPS del cliente$/i, '').trim();
+  var lat = Number(p.ubicacion_lat), lng = Number(p.ubicacion_lng), hay = isFinite(lat) && isFinite(lng) && lat !== 0;
+  var listo = e === 'listo' || !!p.fecha_listo, fin = p.timer_lanzamiento ? hora(p.timer_lanzamiento) : '';
+  var tag = e === 'en_camino' ? '<span class="tag cam">En camino</span>' : e === 'entregado' ? '<span class="tag gris">Entregado</span>' : listo ? '<span class="tag lis">Listo en cocina</span>' : '<span class="tag coc">En cocina' + (fin ? ' · ' + fin : '') + '</span>';
+  var transf = /transf/i.test(String(p.metodo_pago || ''));
+  var cobro = transf ? (p.comprobante_url ? '<div class="cobro tr"><span>Pagó por transferencia</span><span>No cobrar</span></div>' : '<div class="cobro pend"><span>Transferencia sin comprobante: confirme con el local</span></div>')
+    : '<div class="cobro ef"><span>Cobrar en efectivo</span><b>' + plata(p.monto_total) + '</b></div>';
+  var tel = telLocal(p.cliente_telefono);
+  var acc = '';
+  if (modo === 'libre') acc = '<button type="button" class="big" data-acc="tomar" data-id="' + p.id + '">Lo llevo yo</button>';
+  else if (modo === 'mio' && e !== 'en_camino' && e !== 'entregado') acc = '<button type="button" class="big" data-acc="sali" data-id="' + p.id + '">Salí con el pedido</button>' +
+    '<button type="button" class="big sec" data-acc="soltar" data-id="' + p.id + '">Ya no lo llevo</button>';
+  else if (modo === 'mio' && e === 'en_camino') acc = '<button type="button" class="big ok" data-acc="entregue" data-id="' + p.id + '">Entregué el pedido</button>';
+  return '<article class="ped' + (modo === 'libre' ? ' nuevo' : '') + '"><div class="cab"><span class="cod">' + esc(p.codigo_pedido || '#' + p.id) + '</span>' + tag + '<span class="t">' + hora(p.fecha_creacion) + '</span></div>' +
+    '<div class="cuerpo">' +
+    '<div class="fila">' + IC.per + '<div><b>' + esc(p.cliente_nombre || 'Cliente') + '</b><span>' + esc(tel) + '</span></div></div>' +
+    '<div class="fila">' + IC.pin + '<div><b>' + (hay ? 'Ubicación del cliente (GPS)' : 'Sin ubicación GPS') + '</b><span>' + esc(dir || (hay ? 'Abra el mapa para ver el punto' : 'Llame al cliente')) + '</span></div></div>' +
+    (d.nota ? '<div class="fila">' + IC.nota + '<div><b>Nota</b><span>' + esc(d.nota) + '</span></div></div>' : '') +
+    '<div class="items">' + d.it.map(function (i) { return '<div><span class="q">' + esc(i.q) + '×</span><span>' + esc(i.n) + (i.o.length ? '<small>' + esc(i.o.join(' · ')) + '</small>' : '') + '</span></div>'; }).join('') + '</div>' +
+    (e !== 'entregado' ? cobro : '') +
+    (modo !== 'libre' && e !== 'entregado' ? '<div class="btns">' +
+      (hay ? '<a href="https://www.google.com/maps/dir/?api=1&amp;destination=' + lat + ',' + lng + '" target="_blank" rel="noopener">' + IC.mapa + 'Mapa</a>' : '<a aria-disabled="true" style="opacity:.4">' + IC.mapa + 'Mapa</a>') +
+      '<a href="tel:' + esc(tel) + '">' + IC.tel + 'Llamar</a>' +
+      '<a href="https://wa.me/' + esc(telInt(tel)) + '?text=' + encodeURIComponent('Hola, soy ' + (YO ? YO.nombre : '') + ', el motorizado de ' + CFG.nombre + '. Voy con su pedido ' + (p.codigo_pedido || '') + '.') + '" target="_blank" rel="noopener">' + IC.wa + 'WhatsApp</a></div>' : '') +
+    acc + '</div></article>';
+}
+function pintar() {
+  if (!YO) return;
+  var mios = PED.filter(function (p) { return esMio(p) && p.estado_pedido !== 'entregado'; });
+  var libres = PED.filter(function (p) { return libre(p) && p.estado_pedido !== 'entregado' && p.estado_pedido !== 'en_camino'; });
+  var otros = PED.filter(function (p) { return !libre(p) && !esMio(p) && p.estado_pedido !== 'entregado'; });
+  var hechos = PED.filter(function (p) { return esMio(p) && p.estado_pedido === 'entregado'; });
+  var cobrado = hechos.reduce(function (s, p) { return s + (/transf/i.test(String(p.metodo_pago || '')) ? 0 : Number(p.monto_total) || 0); }, 0);
+  var scroll = window.scrollY;
+  app.innerHTML = cabecera() +
+    (MSG ? '<div class="aviso">' + esc(MSG) + '</div>' : '') +
+    (!SONIDO ? '<div class="aviso">Active el sonido para que le suene cada pedido nuevo.<button type="button" id="sonar">Activar</button></div>' : '') +
+    '<div class="resumen"><div><span>Por llevar</span><b>' + libres.length + '</b></div><div><span>Entregados</span><b>' + hechos.length + '</b></div><div><span>Efectivo</span><b>' + plata(cobrado) + '</b></div></div>' +
+    '<h2><span>Mis pedidos</span><span>' + mios.length + '</span></h2>' + (mios.length ? mios.map(function (p) { return tarjeta(p, 'mio'); }).join('') : '<div class="vacio">Cuando tome un pedido, aparece aquí con el mapa y el teléfono del cliente.</div>') +
+    '<h2><span>Pedidos por llevar</span><span>' + libres.length + '</span></h2>' + (libres.length ? libres.map(function (p) { return tarjeta(p, 'libre'); }).join('') : '<div class="vacio">No hay pedidos esperando moto. Esta pantalla se actualiza sola.</div>') +
+    (otros.length ? '<h2><span>Con otro motorizado</span><span>' + otros.length + '</span></h2>' + otros.map(function (p) { return '<div class="otro"><b>' + esc(p.codigo_pedido || '#' + p.id) + '</b><span>' + esc(p.nombre_moto) + '</span><span>' + (p.estado_pedido === 'en_camino' ? 'En camino' : 'Por salir') + '</span></div>'; }).join('') : '') +
+    (hechos.length ? '<h2><span>Entregados hoy</span><span>' + hechos.length + '</span></h2>' + hechos.slice().reverse().map(function (p) { return '<div class="otro"><b>' + esc(p.codigo_pedido || '#' + p.id) + '</b><span>' + esc(p.cliente_nombre || '') + '</span><span>' + hora(p.fecha_entregado) + ' · ' + (/transf/i.test(String(p.metodo_pago || '')) ? 'transferencia' : plata(p.monto_total)) + '</span></div>'; }).join('') : '') +
+    '<p class="pie">Pedidos a domicilio de ' + esc(CFG.nombre) + ' · se actualiza cada 10 segundos<br><button type="button" id="cambiar">No soy ' + esc(YO.nombre) + '</button></p>';
+  window.scrollTo(0, scroll);
+  var s = $('#sonar'); if (s) s.onclick = function () { SONIDO = true; ls.set('sonido', true); pitar(); pintar(); };
+  $('#cambiar').onclick = function () { pedirNombre(); };
+}
+
+/* ---------- acciones: lo mismo que hace el panel del local sobre pedidos_sistema ---------- */
+function accion(acc, id) {
+  var p = PED.find(function (x) { return String(x.id) === String(id); }); if (!p || OCUPADO) return;
+  var iso = new Date().toISOString(), q = '/pedidos_sistema?id=eq.' + p.id, body;
+  if (acc === 'tomar') { q += '&or=(nombre_moto.is.null,nombre_moto.eq.)'; body = { nombre_moto: YO.nombre, telefono_moto: YO.cel }; } // nadie más lo tomó
+  else if (acc === 'soltar') { q += '&telefono_moto=eq.' + YO.cel; body = { nombre_moto: '', telefono_moto: '' }; }
+  else if (acc === 'sali') { if (p.estado_pedido === 'preparando' && !p.fecha_listo && !confirm('La cocina todavía no lo marcó listo. ¿Ya tiene el pedido en la mano?')) return; body = { estado_pedido: 'en_camino', fecha_en_camino: iso }; if (!p.fecha_listo) body.fecha_listo = iso; }
+  else if (acc === 'entregue') { if (!confirm('¿Entregó el pedido ' + (p.codigo_pedido || '') + (/transf/i.test(String(p.metodo_pago || '')) ? '' : ' y cobró ' + plata(p.monto_total)) + '?')) return; body = { estado_pedido: 'entregado', fecha_entregado: iso }; }
+  else return;
+  OCUPADO = true; $$('[data-acc]').forEach(function (b) { b.disabled = true; });
+  sb(q, { method: 'PATCH', body: body }).then(function (r) {
+    OCUPADO = false;
+    if (!r || !r.length) { toast(acc === 'tomar' ? 'Otro motorizado ya lo tomó' : 'No se pudo: actualice e intente otra vez'); return leer(); }
+    toast(acc === 'tomar' ? 'Es suyo: ' + (p.codigo_pedido || '') : acc === 'sali' ? 'En camino: el cliente lo ve en su link' : acc === 'entregue' ? 'Entregado. ¡Gracias!' : 'Lo soltó: queda para otro motorizado');
+    leer();
+  }).catch(function () { OCUPADO = false; toast('Sin conexión: intente otra vez'); pintar(); });
+}
+document.addEventListener('click', function (e) { var b = e.target.closest('[data-acc]'); if (b && !b.disabled) accion(b.dataset.acc, b.dataset.id); });
+
+var reloj = null;
+function arrancar() {
+  if (!YO) return pedirNombre();
+  app.innerHTML = cabecera() + '<div class="vacio" style="margin-top:16px">Cargando pedidos…</div>';
+  leer();
+  clearInterval(reloj); reloj = setInterval(function () { if (!document.hidden) leer(); }, 10000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) leer(); });
+  if (navigator.wakeLock) { try { navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {} }
+}
+if (!K) sinAcceso();
+else sha256('chacarero-motos:' + K).then(function (h) {
+  if (h !== CFG.hash) { try { localStorage.removeItem('chm-k'); } catch (e) {} return sinAcceso(); }
+  ls.set('k', K);
+  if (/[?&]k=/.test(location.search)) { try { history.replaceState(null, '', location.pathname); } catch (e) {} } // la clave no queda a la vista
+  arrancar();
+}, function () { app.innerHTML = '<div class="form"><h1>Abra el link en Chrome</h1><p>Este navegador no puede abrir la página de motorizados.</p></div>'; });
+})();
+</script>
+</body>
+</html>
