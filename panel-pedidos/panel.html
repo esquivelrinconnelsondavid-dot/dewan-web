@@ -418,7 +418,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
     var m = metodo(p);
     if (m === 'Tarjeta' || m === 'Deuna') return p.pagado ? 'Pagado con ' + (m === 'Tarjeta' ? 'tarjeta' : 'Deuna') : m + ' (esperando el pago)';
     if (m === 'Transferencia') return 'Transferencia (verificar comprobante)';
-    if (p.reserva) return (p.items || []).length ? 'Efectivo · paga en el local' : 'Sin pedido anticipado';
+    if (p.reserva) return (p.items || []).length ? 'Paga en el local el día de la reserva' : 'Sin pedido anticipado';
     return p.fuente === 'mostrador' ? 'Efectivo · cobrado en caja' : p.fuente === 'mesa' ? 'Efectivo · paga en caja' : 'Efectivo al recibir';
   }
   function canal(p) { return p.fuente === 'mesa' ? 'QR de mesa' : p.fuente === 'web' ? 'Página web' : p.fuente === 'mostrador' ? 'Mostrador' : 'WhatsApp'; }

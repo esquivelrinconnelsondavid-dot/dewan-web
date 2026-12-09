@@ -422,7 +422,7 @@ function abierto() {
     return (!Array.isArray(h.dias) || h.dias.indexOf(dia) !== -1) && (c > a ? m >= a && m < c : m >= a || m < c);
   } catch (e) { return true; }
 }
-if (!abierto() && !PRUEBA && !DEMO) { var ce = $('#cerrado'); ce.hidden = false; ce.textContent = 'Ahora estamos cerrados. Atendemos de ' + CFG.horario.abre + ' a ' + CFG.horario.cierra + '. Puede ver la carta.'; }
+if (!abierto() && !PRUEBA && !DEMO) { var ce = $('#cerrado'); ce.hidden = false; ce.textContent = 'Ahora estamos cerrados. Atendemos de ' + CFG.horario.abre + ' a ' + CFG.horario.cierra + '. Puede ver la carta o reservar su mesa.'; }
 
 /* ---------- CARTA EN VIVO (30-nov-2026): lo que el local cambia en su panel (platos, precios, fotos, agotados, opciones) sale
    al abrir la página, sin Deploy. Si la base no responde, queda la carta escrita en el HTML. ---------- */
@@ -833,7 +833,7 @@ function openReserva(err) {
   var horas = k >= 0 ? horasDe(k) : [];
   if (RES.h && horas.indexOf(RES.h) === -1) RES.h = '';
   if (RES.ped === null) RES.ped = cart.length > 0;
-  var ped = RES.ped, transf = form.pago === 'Transferencia', h = CFG.horario || {};
+  var ped = RES.ped, h = CFG.horario || {};
   sheet(
     '<h3>Reservar mesa</h3><p class="sub">El Chacarero · 5 de Junio 21-46 y 10 de Agosto' + (h.abre ? '<br>Atendemos de ' + esc(h.abre) + ' a ' + esc(h.cierra) : '') + '</p>' +
     '<div class="grp"><p>¿Qué día?</p>' + (dias.length ? '<div class="dias">' + dias.map(function (d) {
@@ -852,9 +852,8 @@ function openReserva(err) {
         : '<div class="cta">Elija sus platos de la carta y se los tenemos listos cuando lleguen.</div><button type="button" class="bigbtn alt" data-elegir>Elegir platos de la carta</button>') : '') + '</div>' +
     '<label class="fld"><span>Su nombre</span><input id="fNom" autocomplete="name" value="' + esc(form.nombre) + '"></label>' +
     '<label class="fld"><span>Celular (WhatsApp)</span><input id="fCel" inputmode="tel" autocomplete="tel" placeholder="09…" value="' + esc(form.cel) + '"></label>' +
-    (ped && cart.length ? '<div class="grp"><p>Pago del pedido</p>' + (transf ? '' : '<div class="note" style="margin:0 0 8px">En efectivo, paga en el local el día de su reserva.</div>') +
-      '<div class="seg"><button type="button" data-pago="Efectivo" aria-pressed="' + !transf + '">Efectivo</button><button type="button" data-pago="Transferencia" aria-pressed="' + transf + '">Transferencia</button></div>' +
-      (transf ? cuentasHtml() + compHtml() : '') + '</div><div class="sum"><div class="t"><span>Total del pedido</span><span>' + money(subtotal()) + '</span></div></div>' : '') +
+    (ped && cart.length ? '<div class="sum"><div class="t"><span>Total del pedido</span><span>' + money(subtotal()) + '</span></div></div>' +
+      '<p class="note">No paga nada ahora: el pedido se paga en el local el día de su reserva.</p>' : '') +
     (err ? '<p class="err" role="alert">' + err + '</p>' : '') +
     '<button type="button" class="bigbtn" id="rGo"' + (enviando ? ' disabled' : '') + '><span>' + (enviando ? 'Enviando su reserva…' : 'Reservar') + '</span><span>' + (RES.f && RES.h ? esc(diaTxt(RES.f) + ' · ' + RES.h) : '') + '</span></button>'
   );
@@ -870,7 +869,6 @@ function openReserva(err) {
   $$('[data-rp]', layer).forEach(function (b) { b.onclick = re(function (b) { RES.per = Math.max(1, Math.min(40, RES.per + +b.dataset.rp)); }); });
   $$('[data-rm]', layer).forEach(function (b) { b.onclick = re(function (b) { RES.mot = b.dataset.rm; }); });
   $$('[data-rped]', layer).forEach(function (b) { b.onclick = re(function (b) { RES.ped = b.dataset.rped === '1'; }); });
-  $$('[data-pago]', layer).forEach(function (b) { b.onclick = re(function (b) { form.pago = b.dataset.pago; }); });
   $$('[data-q]', layer).forEach(function (b) { b.onclick = re(function (b) { var x = cart[+b.dataset.q]; x.q += +b.dataset.d; if (x.q <= 0) cart.splice(+b.dataset.q, 1); paintCart(); }); });
   $$('[data-elegir]', layer).forEach(function (b) {
     b.onclick = function () {
@@ -879,8 +877,6 @@ function openReserva(err) {
       toast('Toque los platos que quiera para su reserva');
     };
   });
-  var fc = $('#fComp', layer);
-  if (fc) fc.onchange = function () { keep(); leerComprobante(fc.files[0], function (e) { openReserva(e); }); };
   var ot = $('#rOtro', layer); if (ot && !RES.otro) ot.focus();
   $('#rGo', layer).onclick = function () { keep(); confirmarReserva(); };
 }
@@ -890,7 +886,7 @@ function waReserva() {
   if (RES.ped && cart.length) {
     l.push('Pedido para tenerlo listo:');
     cart.forEach(function (x) { l.push('• ' + x.q + 'x ' + x.n + (x.opts.length ? ' (' + x.opts.map(function (o) { return o.n; }).join(', ') + ')' : '') + ' — ' + money(pre(byId[x.id], x.opts) * x.q)); });
-    l.push('Total: ' + money(subtotal())); l.push('Pago: ' + form.pago);
+    l.push('Total: ' + money(subtotal()) + ' (se paga en el local)');
   }
   l.push('Nombre: ' + form.nombre.trim());
   return l.join('\n');
@@ -904,7 +900,6 @@ function confirmarReserva() {
   if (RES.ped && !cart.length) return openReserva('Elija los platos de su pedido, o toque «Solo la mesa».');
   if (!form.nombre.trim()) return openReserva('Escriba su nombre para la reserva.');
   if (!/^09\d{8}$/.test(tel) && !/^5939\d{8}$/.test(tel)) return openReserva('Escriba su celular de 10 dígitos (09…) para confirmarle la reserva.');
-  if (ped && form.pago === 'Transferencia' && !form.comp) return openReserva('Suba la foto del comprobante de la transferencia.');
   guardar('cliente', { nombre: form.nombre.trim(), cel: tel });
   if (DEMO) { // muestra: no se manda nada
     enviando = true; openReserva();
@@ -914,7 +909,7 @@ function confirmarReserva() {
   mandar({
     restaurante_id: CFG.rid, tok: TOKR, nombre: form.nombre.trim(), tel: tel, modo: 'reserva',
     reserva: { fecha: RES.f, hora: RES.h, personas: RES.per, motivo: motivoRes() }, nota: RES.nota.trim(),
-    items: ped ? cart.map(itemBody) : [], pago: ped ? form.pago : 'Efectivo'
+    items: ped ? cart.map(itemBody) : [], pago: 'Efectivo' // se paga en el local el día de la reserva
   }, openReserva, listoReserva, waReserva());
 }
 function listoReserva(r) {
@@ -922,12 +917,12 @@ function listoReserva(r) {
   sheet('<div class="ok"><h3>¡Reserva recibida!</h3><p class="sub">Gracias, ' + esc(form.nombre.trim().split(' ')[0]) + '. ' + (r.seguimiento ? 'El Chacarero ya la tiene en su pantalla y se la confirma en su link.' : '') + '</p>' +
     '<span class="code">' + esc(r.codigo) + '</span>' +
     '<div class="resum"><b>' + esc(cap(diaTxt(RES.f, true))) + ' · ' + esc(RES.h) + '</b>' + RES.per + (RES.per === 1 ? ' persona' : ' personas') + ' · ' + esc(motivoRes()) + '</div>' +
-    '<p class="note">' + (ped ? 'Su pedido estará listo para cuando lleguen · Total ' + money(r.total) + ' · ' + (form.pago === 'Transferencia' ? 'Transferencia: el local revisa su comprobante.' : 'Paga en efectivo en el local.') : 'Sin pedido anticipado: pide en la mesa cuando llegue.') + '</p>' +
+    '<p class="note">' + (ped ? 'Su pedido estará listo para cuando lleguen · Total ' + money(r.total) + ' · ' + 'Se paga en el local.' : 'Sin pedido anticipado: pide en la mesa cuando llegue.') + '</p>' +
     (r.seguimiento ? '<a class="bigbtn" href="' + esc(r.seguimiento) + '"><span>Ver mi reserva</span><span>→</span></a>'
       : '<p class="cta">Esto es una muestra: la reserva no se envió. En la página real llega a la pantalla del local y el cliente recibe el link para ver si se la confirmaron.</p>') +
     '<button type="button" class="bigbtn alt" data-close>Volver a la carta</button></div>');
   if (r.seguimiento) { guardar('ultimo', { codigo: r.codigo, seg: r.seguimiento, ts: Date.now(), hasta: cuando + 3 * 3600000, res: diaTxt(RES.f) + ' · ' + RES.h }); verUltimo(); }
-  if (ped) { cart = []; form.comp = null; form.compRuta = null; form.compPrev = null; }
+  if (ped) cart = [];
   TOKR = null; eligiendo = false; RES = { f: '', h: '', per: 2, mot: '', otro: '', nota: '', ped: null }; pintarResModo();
 }
 
