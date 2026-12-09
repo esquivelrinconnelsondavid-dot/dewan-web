@@ -76,7 +76,7 @@ button{font:inherit;cursor:pointer;color:inherit}input,select{font:inherit;color
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;border-radius:6px;padding:3px 7px;letter-spacing:.02em;white-space:nowrap}
 .tag .ic{width:13px;height:13px}
 .tag.nuevo{background:var(--marca);color:#fff}.tag.prep{background:var(--ambar-s);color:var(--ambar-t)}.tag.listo{background:var(--ok-s);color:var(--ok-t)}
-.tag.pago{background:var(--azul-s);color:var(--azul)}.tag.gris{background:var(--linea-s);color:var(--gris)}.tag.canal{background:var(--linea-s);color:var(--tinta-s)}.tag.mesa{background:var(--marca);color:#fff;letter-spacing:.04em}
+.tag.pago{background:var(--azul-s);color:var(--azul)}.tag.gris{background:var(--linea-s);color:var(--gris)}.tag.canal{background:var(--linea-s);color:var(--tinta-s)}.tag.mesa{background:var(--marca);color:#fff;letter-spacing:.04em}.tag.resv{background:var(--azul);color:#fff;letter-spacing:.04em}.resvBox{display:flex;align-items:center;gap:16px;margin:0 0 14px;padding:14px 16px;border-radius:12px;background:var(--azul-s);color:var(--tinta)}.resvBox .cal{flex:none;min-width:70px;padding:7px 8px 8px;border-radius:10px;background:#fff;text-align:center;line-height:1.05}.resvBox .cal small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--azul);text-transform:uppercase}.resvBox .cal b{display:block;font-size:28px;font-variant-numeric:tabular-nums}.resvBox .q small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--azul)}.resvBox .q b{display:block;font-size:19px;margin-top:2px}.resvBox .q span{display:block;margin-top:2px;color:var(--tinta-s)}.sinPed{padding:14px;border-radius:10px;background:var(--linea-s);color:var(--tinta-s);font-weight:600}
 .tag.pagado{background:var(--ok-s);color:var(--ok-t)}
 .vacioL{text-align:center;color:var(--gris-c);font-size:14px;padding:26px 10px}
 .det{overflow:auto;padding:14px 18px 22px}
@@ -418,6 +418,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
     var m = metodo(p);
     if (m === 'Tarjeta' || m === 'Deuna') return p.pagado ? 'Pagado con ' + (m === 'Tarjeta' ? 'tarjeta' : 'Deuna') : m + ' (esperando el pago)';
     if (m === 'Transferencia') return 'Transferencia (verificar comprobante)';
+    if (p.reserva) return (p.items || []).length ? 'Efectivo · paga en el local' : 'Sin pedido anticipado';
     return p.fuente === 'mostrador' ? 'Efectivo · cobrado en caja' : p.fuente === 'mesa' ? 'Efectivo · paga en caja' : 'Efectivo al recibir';
   }
   function canal(p) { return p.fuente === 'mesa' ? 'QR de mesa' : p.fuente === 'web' ? 'Página web' : p.fuente === 'mostrador' ? 'Mostrador' : 'WhatsApp'; }
@@ -506,13 +507,14 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
     var prod = Number(p.sub || 0) + Number(p.envase || 0);
     var m = metodo(p).toUpperCase();
     var pago = (m === 'TARJETA' || m === 'DEUNA') && p.pagado ? m + ' - PAGADO' : m;
-    var entrega = p.fuente === 'mesa' ? 'PARA SERVIR' : p.fuente === 'mostrador' ? (p.modo === 'mesa' ? 'PARA SERVIR' : 'PARA LLEVAR') : dom ? 'A DOMICILIO' : 'RETIRO EN LOCAL';
+    var entrega = p.reserva ? 'RESERVA' : p.fuente === 'mesa' ? 'PARA SERVIR' : p.fuente === 'mostrador' ? (p.modo === 'mesa' ? 'PARA SERVIR' : 'PARA LLEVAR') : dom ? 'A DOMICILIO' : 'RETIRO EN LOCAL';
     return '<!doctype html><html><head><meta charset="utf-8"><style>' + cssTk() + '</style></head><body>' +
       '<div class="c rest">' + esc(String(LOC.nombre || '').toUpperCase()) + '</div>' +
       '<div class="c">COMANDA - ' + esc(new Date(rec.aceptado || Date.now()).toLocaleDateString('es-EC', { day: '2-digit', month: '2-digit' }) + ' ' + hora(rec.aceptado || Date.now())) + '</div>' +
       '<div class="row" style="margin:2px 0"><span class="big">' + esc(p.codigo || '') + '</span><span class="b">' + entrega + '</span></div>' +
       '<div class="c">' + esc(canal(p).toUpperCase()) + '</div>' +
       (p.fuente === 'mesa' ? '<div class="c big" style="margin:2px 0">MESA ' + esc(p.mesa) + '</div>' : '') +
+      (p.reserva ? '<div class="c b" style="margin:2px 0">' + esc(resTxt(p.reserva).toUpperCase()) + '</div><div class="c">' + esc(resPer(p.reserva).toUpperCase()) + (p.reserva.mot ? ' - ' + esc(p.reserva.mot.toUpperCase()) : '') + '</div>' : '') +
       '<hr class="sep">' + platos + '<hr class="sep">' +
       '<div class="row"><span>Cliente:</span><span class="b">' + esc(p.nombre || '-') + '</span></div>' +
       (p.tel ? '<div class="row"><span>Telefono:</span><span class="b">' + esc(telLocal(p.tel)) + '</span></div>' : '') +
@@ -611,11 +613,32 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
     return { items: items, nota: nota, envase: envase };
   }
   function esDom(row) { return row.tipo_entrega ? row.tipo_entrega === 'domicilio' : !!row.requiere_ubicacion; }
+  // RESERVA (9-dic-2026): los datos van en direccion_entrega «Reserva AAAA-MM-DD HH:MM · N personas · motivo»
+  function reservaDe(row) {
+    if (row.tipo_entrega !== 'reserva') return null;
+    var m = String(row.direccion_entrega || '').match(/^Reserva (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) · (\d+) personas?(?: · (.+))?$/);
+    return m ? { f: m[1], h: m[2], per: Number(m[3]), mot: m[4] || '', ts: Date.parse(m[1] + 'T' + m[2] + ':00-05:00') } : { f: '', h: '', per: 0, mot: '', ts: 0 };
+  }
+  var R_DIA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], R_MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function fechaEC(ms) { return new Date(ms - 5 * 3600000).toISOString().slice(0, 10); } // Ecuador: UTC-5 todo el año
+  function resDia(r) { // «hoy», «mañana» o «viernes 12 dic»
+    if (!r || !r.f) return 'fecha sin leer';
+    var d = new Date(r.f + 'T12:00:00Z');
+    return r.f === fechaEC(Date.now()) ? 'hoy' : r.f === fechaEC(Date.now() + 86400000) ? 'mañana' : R_DIA[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + R_MES[d.getUTCMonth()];
+  }
+  function resTxt(r) { return resDia(r) + (r && r.h ? ' · ' + r.h : ''); }
+  function resPer(r) { return r && r.per ? r.per + (r.per === 1 ? ' persona' : ' personas') : ''; }
+  function resvBox(p) {
+    var r = p.reserva, d = r.f ? new Date(r.f + 'T12:00:00Z') : null;
+    return '<div class="resvBox"><div class="cal"><small>' + (d ? R_MES[d.getUTCMonth()] : '') + '</small><b>' + (d ? d.getUTCDate() : '?') + '</b><small>' + esc(r.h || '') + '</small></div>' +
+      '<div class="q"><small>RESERVA DE MESA</small><b>' + esc(resTxt(r).charAt(0).toUpperCase() + resTxt(r).slice(1)) + '</b><span>' + esc(resPer(r)) + (r.mot ? ' · ' + esc(r.mot) : '') + '</span></div></div>';
+  }
   function mesaDe(row) { var m = String(row.conversation_id || '').match(/^mesa:([0-9A-Za-z-]{1,6})$/); return row.tipo_entrega === 'mesa' && m ? m[1] : ''; }
   function estadoDe(row) {
     var e = String(row.estado_pedido || '');
     if (e === 'cancelado' || row.restaurante_rechazado) return 'rechazado';
     if (e === 'entregado') return 'entregado';
+    if (row.tipo_entrega === 'reserva' && (e === 'preparando' || e === 'listo' || row.restaurante_aceptado)) return 'reserva';
     if (e === 'en_camino' || e === 'listo' || e === 'recogido') return 'listo';
     if (e === 'preparando' || row.restaurante_aceptado) return row.fecha_listo ? 'listo' : 'preparando';
     if (e === 'pendiente_pago' || e === 'por_pagar') return 'pago';
@@ -652,7 +675,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
         sub: (isFinite(base) && base > 0 ? base : d.items.reduce(function (s, i) { return s + i.q * i.p; }, 0)) - d.envase, envase: d.envase,
         envio: dom ? Number(row.precio_calculado) || 0 : 0, total: Number(row.monto_total) || 0, nota: d.nota, referencia: ref,
         coords: row.ubicacion_lat != null ? { lat: Number(row.ubicacion_lat), lng: Number(row.ubicacion_lng) } : null,
-        factura: row.factura_datos || null, moto: row.nombre_moto || '', comprobante: row.comprobante_url || ''
+        factura: row.factura_datos || null, moto: row.nombre_moto || '', comprobante: row.comprobante_url || '', reserva: reservaDe(row)
       } } };
   }
 
@@ -673,6 +696,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
   // cada botón hace lo MISMO que el Panel de Pedidos de siempre (dewan-web/restaurante/src/lib/pedidos.js, modo SISTEMA)
   function real(x, acc, extra) {
     var row = x.row, ahora = new Date(), iso = ahora.toISOString(), dom = esDom(row);
+    // reserva: confirmar = aceptada SIN timer ni aviso de «en cocina» (es para otro día); llegaron = entregado con hora
+    if (acc === 'confirmarRes') return patchPedido(row.id, { estado_pedido: 'preparando', restaurante_aceptado: true, restaurante_aceptado_at: iso, operadora_atendido: true, operadora_atendido_at: iso });
+    if (acc === 'llegaron') return patchPedido(row.id, { estado_pedido: 'entregado', fecha_entregado: iso });
     if (acc === 'aceptar') {
       var min = Number(extra.min) || 15;
       return patchPedido(row.id, { estado_pedido: 'preparando', tiempo_preparacion: min, timer_lanzamiento: new Date(ahora.getTime() + min * 60000).toISOString(),
@@ -740,20 +766,26 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
   function leer() {
     if (leyendo || !SES.rid) return;
     leyendo = true;
-    sb('/rest/v1/pedidos_sistema?select=*&restaurante_id=eq.' + SES.rid + '&intencion=eq.pedido_comida&fecha_creacion=gte.' +
-       encodeURIComponent(hoyISO()) + '&order=fecha_creacion.desc&limit=300').then(function (rows) {
+    Promise.all([sb('/rest/v1/pedidos_sistema?select=*&restaurante_id=eq.' + SES.rid + '&intencion=eq.pedido_comida&fecha_creacion=gte.' +
+       encodeURIComponent(hoyISO()) + '&order=fecha_creacion.desc&limit=300'),
+      sb('/rest/v1/pedidos_sistema?select=*&restaurante_id=eq.' + SES.rid + '&tipo_entrega=eq.reserva&estado_pedido=in.(pendiente_restaurante,confirmado,preparando,listo,pendiente_pago,por_pagar)' +
+        '&restaurante_rechazado=is.false&fecha_creacion=lt.' + encodeURIComponent(hoyISO()) + '&fecha_creacion=gte.' + encodeURIComponent(new Date(Date.now() - 70 * 86400000).toISOString()) +
+        '&order=fecha_creacion.desc&limit=100').catch(function () { return []; })
+    ]).then(function (rr) {
+      // las de días pasados que nadie cerró dejan de salir 12 h después de su hora
+      var rows = (rr[0] || []).concat((rr[1] || []).filter(function (row) { var r = reservaDe(row); return !r || !r.ts || r.ts > Date.now() - 12 * 3600000; }));
       leyendo = false; conexion(true);
       var lista = (rows || []).map(aRegistro);
       var nuevo = false;
       lista.forEach(function (x) {
         var antes = VISTOS[x.tok];
-        if (x.rec.estado === 'nuevo' && antes !== 'nuevo' && !PRIMERA) { nuevo = true; SEL = x.tok; x.llega = true; VERDET = true; if (VISTA !== 'pedidos') irA('pedidos'); }
+        if (x.rec.estado === 'nuevo' && antes !== 'nuevo' && !PRIMERA) { nuevo = x.rec.pedido.reserva ? 'reserva' : nuevo || true; SEL = x.tok; x.llega = true; VERDET = true; if (VISTA !== 'pedidos') irA('pedidos'); }
         // si se aceptó desde otra caja (o desde el celular), la comanda sale igual aquí
         if (antes && antes !== x.rec.estado && !PRIMERA && x.rec.estado === 'preparando' && antes === 'nuevo') despuesDe(x, 'aceptar');
         VISTOS[x.tok] = x.rec.estado;
       });
       PED = lista;
-      if (nuevo) { sonar(); toast('Entró un pedido nuevo'); }
+      if (nuevo) { sonar(); toast(nuevo === 'reserva' ? 'Entró una reserva nueva' : 'Entró un pedido nuevo'); }
       PRIMERA = false;
       pintar();
     }).catch(function () { leyendo = false; conexion(false); });
@@ -924,24 +956,25 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
   function tagEstado(rec) {
     var e = rec.estado, dom = rec.pedido && rec.pedido.modo === 'delivery';
     if (e === 'pago') return '<span class="tag pago">ESPERA PAGO</span>';
-    if (e === 'nuevo') return '<span class="tag nuevo">NUEVO</span>';
+    if (e === 'nuevo') return '<span class="tag nuevo">' + (rec.pedido && rec.pedido.reserva ? 'NUEVA RESERVA' : 'NUEVO') + '</span>';
+    if (e === 'reserva') return '<span class="tag listo">RESERVA CONFIRMADA</span>';
     if (e === 'preparando') return '<span class="tag prep">EN COCINA</span>';
     if (e === 'listo' && dom && rec.esperaMoto) return '<span class="tag listo">LISTO · VA LA MOTO</span>';
     if (e === 'listo') return '<span class="tag listo">' + (dom ? 'EN CAMINO' : rec.pedido && rec.pedido.fuente === 'mostrador' ? 'LISTO' : rec.pedido && rec.pedido.fuente === 'mesa' ? 'LISTO · A LA MESA' : 'LISTO PARA RETIRAR') + '</span>';
-    if (e === 'entregado') return '<span class="tag gris">ENTREGADO</span>';
+    if (e === 'entregado') return '<span class="tag gris">' + (rec.pedido && rec.pedido.reserva ? 'LLEGARON' : 'ENTREGADO') + '</span>';
     if (e === 'rechazado') return '<span class="tag gris">' + (rec.cancelado ? 'CANCELADO' : 'NO TOMADO') + '</span>';
     return '';
   }
-  function claseEstado(e) { return e === 'nuevo' ? 'nuevo' : e === 'preparando' ? 'prep' : e === 'listo' ? 'listo' : e === 'pago' ? 'pago' : 'gris'; }
+  function claseEstado(e) { return e === 'nuevo' ? 'nuevo' : e === 'preparando' ? 'prep' : e === 'listo' || e === 'reserva' ? 'listo' : e === 'pago' ? 'pago' : 'gris'; }
 
   function miniHTML(x) {
     var p = x.rec.pedido || {}, e = x.rec.estado;
-    var t = e === 'nuevo' ? '<span class="t" style="color:var(--marca-o)"><small>espera </small><span data-esp="' + (x.rec.pagadoEn || x.rec.creado) + '">' + mmss(Date.now() - (x.rec.pagadoEn || x.rec.creado)) + '</span></span>'
+    var t = p.reserva ? '' : e === 'nuevo' ? '<span class="t" style="color:var(--marca-o)"><small>espera </small><span data-esp="' + (x.rec.pagadoEn || x.rec.creado) + '">' + mmss(Date.now() - (x.rec.pagadoEn || x.rec.creado)) + '</span></span>'
       : e === 'preparando' ? '<span class="t" style="color:var(--ambar-t)"><small>faltan </small><span data-fin="' + ((x.rec.aceptado || 0) + (Number(x.rec.min) || 15) * 60000) + '">' + faltaTxt(x.rec) + '</span></span>'
       : '<span class="t">' + plata(p.total) + '</span>';
     return '<button class="mini ' + claseEstado(e) + (e === 'nuevo' ? ' late' : '') + (x.tok === SEL ? ' sel' : '') + '" data-sel="' + esc(x.tok) + '">' +
       '<div class="l1"><b>' + esc(p.codigo || '') + '</b>' + tagEstado(x.rec) + t + '</div>' +
-      '<div class="l2">' + (p.mesa ? '<span class="tag mesa">MESA ' + esc(p.mesa) + '</span>' : '<span class="tag canal">' + canalIc(p) + esc(canal(p)) + '</span>') + '<span>' + esc(p.nombre || 'Cliente') + '</span><span>' + hora(x.rec.creado) + '</span></div></button>';
+      '<div class="l2">' + (p.reserva ? '<span class="tag resv">RESERVA</span>' : p.mesa ? '<span class="tag mesa">MESA ' + esc(p.mesa) + '</span>' : '<span class="tag canal">' + canalIc(p) + esc(canal(p)) + '</span>') + '<span>' + esc(p.nombre || 'Cliente') + '</span><span>' + (p.reserva ? esc(resTxt(p.reserva)) : hora(x.rec.creado)) + '</span></div></button>';
   }
   function faltaTxt(rec) {
     var fin = (rec.aceptado || Date.now()) + (Number(rec.min) || 15) * 60000, f = fin - Date.now();
@@ -950,7 +983,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
   function lineaTiempo(rec) {
     var h = {}; (rec.hist || []).forEach(function (e) { h[e.e] = e.ts; });
     var dom = rec.pedido && rec.pedido.modo === 'delivery';
-    var pasos = [['Recibido', rec.creado], ['Aceptado', rec.aceptado || h.preparando], [dom ? 'Salió' : 'Listo', h.listo], [dom ? 'Entregado' : rec.pedido && rec.pedido.fuente === 'mesa' ? 'Servido' : 'Retirado', h.entregado]];
+    var pasos = rec.pedido && rec.pedido.reserva ? [['Recibida', rec.creado], ['Confirmada', rec.aceptado || h.preparando], ['Llegaron', h.entregado]] : [['Recibido', rec.creado], ['Aceptado', rec.aceptado || h.preparando], [dom ? 'Salió' : 'Listo', h.listo], [dom ? 'Entregado' : rec.pedido && rec.pedido.fuente === 'mesa' ? 'Servido' : 'Retirado', h.entregado]];
     return '<div class="linea"><h4>Seguimiento que ve su cliente</h4><div class="pasos">' + pasos.map(function (s) {
       return '<div class="paso' + (s[1] ? ' ya' : '') + '"><i></i>' + s[0] + '<small>' + (s[1] ? hora(s[1]) : '—') + '</small></div>';
     }).join('') + '</div></div>';
@@ -958,11 +991,11 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
   var MOTIVOS_CANCELAR = ['El cliente canceló', 'Pedido repetido', 'Otro'];
   function cancelarHTML(x, dom) {
     var c = CANCELAR[x.tok];
-    if (!c) return '<div class="fil2"><button class="bt sec chico" data-acc="cancelarver"' + (OCUPADO ? ' disabled' : '') + '>' + IC.x + 'Cancelar pedido</button></div>';
+    if (!c) return '<div class="fil2"><button class="bt sec chico" data-acc="cancelarver"' + (OCUPADO ? ' disabled' : '') + '>' + IC.x + 'Cancelar ' + (x.rec.pedido.reserva ? 'reserva' : 'pedido') + '</button></div>';
     var moto = dom && !x.local && (!x.row || (x.row.envio_modo || LOC.envio_modo || 'dewan') === 'dewan');
-    return '<div class="cancelar"><p class="lab">¿Cancelar el pedido ' + esc(x.rec.pedido.codigo || '') + '?' + (moto ? ' <b>También se cancela la moto.</b>' : '') + ' Elija el motivo:</p>' +
+    return '<div class="cancelar"><p class="lab">¿Cancelar ' + (x.rec.pedido.reserva ? 'la reserva ' : 'el pedido ') + esc(x.rec.pedido.codigo || '') + '?' + (moto ? ' <b>También se cancela la moto.</b>' : '') + ' Elija el motivo:</p>' +
       '<div class="fil2">' + MOTIVOS_CANCELAR.map(function (m) { return '<button class="bt sec chico' + (c.motivo === m ? ' on' : '') + '" data-acc="cancelmotivo" data-motivo="' + esc(m) + '">' + esc(m) + '</button>'; }).join('') + '</div>' +
-      '<div class="tiempos"><button class="bt sec" data-acc="cancelarver">Volver</button><button class="bt peligro" data-acc="cancelar"' + (c.motivo && !OCUPADO ? '' : ' disabled') + '>Sí, cancelar el pedido</button></div></div>';
+      '<div class="tiempos"><button class="bt sec" data-acc="cancelarver">Volver</button><button class="bt peligro" data-acc="cancelar"' + (c.motivo && !OCUPADO ? '' : ' disabled') + '>Sí, cancelar' + (x.rec.pedido.reserva ? ' la reserva' : ' el pedido') + '</button></div></div>';
   }
   function detalleHTML(x) {
     var rec = x.rec, p = rec.pedido || {}, dom = p.modo === 'delivery';
@@ -970,23 +1003,29 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
       return '<div class="it"><span class="q">' + esc(i.q) + 'x</span><span class="n">' + esc(i.n) +
         ((i.o && i.o.length) ? '<small>' + esc(i.o.join(' · ')) + '</small>' : '') + '</span><span class="p">' + plata(Number(i.p) * Number(i.q)) + '</span></div>';
     }).join('');
-    var dir = p.fuente === 'mesa' ? 'Llevar el pedido a la mesa ' + esc(p.mesa) : p.fuente === 'mostrador' ? (p.modo === 'mesa' ? 'Para servir en el local' : 'Para llevar') : dom ? (p.referencia ? esc(p.referencia) : 'Envió su ubicación por WhatsApp') : 'El cliente pasa a retirar';
+    var dir = p.reserva ? 'Mesa para ' + esc(resPer(p.reserva)) + (p.reserva.mot ? ' · ' + esc(p.reserva.mot) : '') : p.fuente === 'mesa' ? 'Llevar el pedido a la mesa ' + esc(p.mesa) : p.fuente === 'mostrador' ? (p.modo === 'mesa' ? 'Para servir en el local' : 'Para llevar') : dom ? (p.referencia ? esc(p.referencia) : 'Envió su ubicación por WhatsApp') : 'El cliente pasa a retirar';
     var fact = p.fuente === 'mostrador' ? 'Venta de mostrador' : (p.factura && /^(\d{10}|\d{13})$/.test(String(p.factura.identificacion || '')) ? 'Factura a nombre de ' + esc(p.factura.razon_social || 'su cliente') : 'Factura a consumidor final');
     var datos =
       '<div class="fila">' + IC.persona + '<span><b>' + esc(p.nombre || 'Cliente') + '</b>' + esc(telLocal(p.tel) || '—') + '</span></div>' +
-      '<div class="fila">' + (dom ? IC.moto : IC.tienda) + '<span><b>' + (p.fuente === 'mostrador' ? 'Mostrador' : dom ? (LOC.envio_modo === 'propio' ? 'A domicilio · su motorizado' : 'A domicilio · moto DEWAN') + (p.moto ? ' · ' + esc(p.moto) : '') : p.fuente === 'mesa' ? 'Mesa ' + esc(p.mesa) + ' · pidió con el QR' : 'Retiro en el local') + '</b>' + dir + '</span></div>' +
+      '<div class="fila">' + (dom ? IC.moto : IC.tienda) + '<span><b>' + (p.fuente === 'mostrador' ? 'Mostrador' : dom ? (LOC.envio_modo === 'propio' ? 'A domicilio · su motorizado' : 'A domicilio · moto DEWAN') + (p.moto ? ' · ' + esc(p.moto) : '') : p.reserva ? 'Reserva · ' + esc(resTxt(p.reserva)) : p.fuente === 'mesa' ? 'Mesa ' + esc(p.mesa) + ' · pidió con el QR' : 'Retiro en el local') + '</b>' + dir + '</span></div>' +
       '<div class="fila">' + IC.tarjeta + '<span><b class="' + (p.pagado || p.fuente === 'mostrador' ? 'okT' : '') + '">' + esc(pagoTxt(p)) + '</b>' + fact + '</span></div>' +
       (/^https:/.test(p.comprobante || '') ? '<div class="fila">' + IC.tarjeta + '<span><b>Comprobante de la transferencia</b><button type="button" class="compMini" data-u="' + esc(p.comprobante) + '" onclick="verComprobante(this.dataset.u)"><img src="' + esc(p.comprobante) + '" alt="Comprobante" loading="lazy"><em>Ver grande</em></button></span></div>'
         : (metodo(p) === 'Transferencia' && (p.fuente === 'web' || p.fuente === 'mesa') ? '<div class="fila">' + IC.tarjeta + '<span><b style="color:#B3261E">Sin comprobante</b>Pídale la foto por WhatsApp antes de despachar</span></div>' : '')) +
       (p.nota ? '<div class="fila">' + IC.nota + '<span><b>Nota</b>' + esc(p.nota) + '</span></div>' : '') +
-      '<div class="tot"><div><span>Productos</span><span>' + plata(Number(p.sub || 0) + Number(p.envase || 0)) + '</span></div>' +
+      (p.reserva && !(p.items || []).length ? '' : '<div class="tot"><div><span>Productos</span><span>' + plata(Number(p.sub || 0) + Number(p.envase || 0)) + '</span></div>' +
       (dom ? '<div><span>Envío</span><span>' + plata(p.envio) + '</span></div>' : '') +
-      '<div class="g"><span>Total</span><span>' + plata(p.total) + '</span></div></div>';
+      '<div class="g"><span>Total</span><span>' + plata(p.total) + '</span></div></div>');
     var acc = '', dis = OCUPADO ? ' disabled' : '';
     if (rec.estado === 'pago') {
       acc = /transf/i.test(String(p.pago || '')) ? '<div class="espera"><span class="spin"></span>Esperando que su cliente transfiera y suba la foto del comprobante. El pedido se activa solo (con timbre) cuando la suba.</div>' +
         '<button class="bt sec" style="margin-top:10px" data-id="' + esc(String(x.row ? x.row.id : '')) + '" onclick="forzarPago(this.dataset.id)">Ya vi el pago en mi cuenta: activar el pedido</button>'
         : '<div class="espera"><span class="spin"></span>Su cliente está pagando con tarjeta. El pedido se activa apenas pague.</div>';
+    } else if (rec.estado === 'nuevo' && p.reserva) {
+      acc = '<p class="lab">¿Tiene mesa para ' + esc(resPer(p.reserva)) + ' el ' + esc(resTxt(p.reserva)) + '?</p><div class="tiempos">' +
+        '<button class="bt marca" data-acc="confirmarRes"' + dis + '>Confirmar reserva</button><button class="bt sec" data-acc="norechazo"' + dis + '>No podemos</button></div>' +
+        (RECHAZO[x.tok] ? '<div class="fil2">' + ['Estamos llenos a esa hora', 'Ese día no atendemos', 'El grupo es muy grande'].map(function (m) {
+          return '<button class="bt sec chico" data-acc="rechazar" data-motivo="' + esc(m) + '">' + esc(m) + '</button>'; }).join('') + '</div>' : '') +
+        '<p class="nota" style="margin-top:10px">Su cliente ve la respuesta en su link.' + ((p.items || []).length ? ' El pedido NO va a la cocina ahora: es para el día de la reserva.' : '') + '</p>';
     } else if (rec.estado === 'nuevo') {
       acc = '<p class="lab">Aceptar y prometer el tiempo:</p><div class="tiempos">' +
         [10, 15, 20, 30, 45].map(function (m) { return '<button class="bt marca" data-acc="aceptar" data-min="' + m + '"' + dis + '>' + m + ' min</button>'; }).join('') +
@@ -1003,21 +1042,25 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
     } else if (rec.estado === 'listo') {
       acc = '<div class="espera" style="color:var(--ok-t)">' + (dom ? (rec.esperaMoto ? 'Listo: la moto DEWAN viene a retirarlo. Su cliente lo sigue en su link.' : 'En camino: su cliente ve la moto en el mapa hasta su puerta.') : p.fuente === 'mostrador' ? 'Listo para entregar en el mostrador.' : p.fuente === 'mesa' ? 'Llévelo a la mesa ' + esc(p.mesa) + '. Su cliente ve en el celular que ya va.' : 'Su cliente ve que ya puede retirar.') + '</div>' +
         ((x.local || !dom) ? '<div class="fil2"><button class="bt sec chico" data-acc="entregado">Marcar entregado</button></div>' : '');
+    } else if (rec.estado === 'reserva') {
+      acc = '<div class="espera" style="color:var(--ok-t)">Reserva confirmada. Su cliente la ve en su link.' + ((p.items || []).length ? ' Tenga el pedido listo para las ' + esc(p.reserva.h) + ' (imprima la comanda cuando la cocina lo vaya a preparar).' : '') + '</div>' +
+        '<div class="tiempos"><button class="bt ok" data-acc="llegaron"' + dis + '>Ya llegaron</button></div>';
     } else if (rec.estado === 'rechazado') {
       acc = x.local ? '<div class="tiempos"><button class="bt sec" data-acc="reiniciar">Volver a tomarlo</button></div>'
         : '<div class="espera">' + (rec.cancelado ? 'Cancelado' : 'No tomado') + (rec.motivo ? ': ' + esc(rec.motivo) : '') + '. Su cliente lo ve en su link de seguimiento.</div>';
     }
-    if (rec.estado === 'preparando' || rec.estado === 'listo') acc += cancelarHTML(x, dom);
+    if (rec.estado === 'preparando' || rec.estado === 'listo' || rec.estado === 'reserva') acc += cancelarHTML(x, dom);
     var esp = rec.estado === 'nuevo' ? ' · esperando <b class="num" data-esp="' + (rec.pagadoEn || rec.creado) + '">' + mmss(Date.now() - (rec.pagadoEn || rec.creado)) + '</b>' : '';
     return '<section class="card borde ' + claseEstado(rec.estado) + (x.llega ? ' llega' : '') + '">' +
       '<div class="ch"><div><div class="cod">' + esc(p.codigo || '') + '</div><div class="quien">' + (p.mesa ? '<span class="tag mesa">MESA ' + esc(p.mesa) + '</span>' : '') + '<span class="tag canal">' + canalIc(p) + esc(canal(p)) + '</span>' + cuenta(p) + (cuenta(p) === 1 ? ' producto' : ' productos') + '</div></div>' +
       '<div class="der">' + tagEstado(rec) + '<span class="hace">Entró a las ' + hora(rec.creado) + esp + '</span></div></div>' +
-      '<div class="cb"><div class="items">' + items + '</div><div class="datos">' + datos + '</div></div>' +
+      (p.reserva ? resvBox(p) : '') +
+      '<div class="cb"><div class="items">' + (items || (p.reserva ? '<div class="sinPed">Solo la mesa: no dejó pedido anticipado.</div>' : '')) + '</div><div class="datos">' + datos + '</div></div>' +
       '<div class="acc">' + acc + '</div>' + (rec.estado !== 'rechazado' && rec.estado !== 'pago' ? lineaTiempo(rec) : '') + '</section>' +
       '<div class="tksIn"><div data-tk="com"></div><div data-tk="fac"></div></div>';
   }
   function tkComanda(x) {
-    var aceptado = ['preparando', 'listo', 'entregado'].indexOf(x.rec.estado) >= 0;
+    var aceptado = ['preparando', 'listo', 'entregado', 'reserva'].indexOf(x.rec.estado) >= 0;
     var h = '<div class="tk"><h3>' + IC.ticket + 'Comanda de cocina</h3>';
     if (aceptado) h += '<p class="sub">' + (yaImpreso(x.tok, 'comanda') ? '<b class="okT">Impresa</b> al aceptar.' : 'Así sale en la impresora de la cocina.') + '</p>' +
       '<div class="papel"><iframe data-t="comanda" title="Comanda" scrolling="no"></iframe></div>' +
@@ -1042,7 +1085,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
 
   var F_PED = '';
   function pintarPedidos(forzar) {
-    var T = todos().filter(function (x) { return FILTRO === 'todos' ? (x.rec.creado || 0) >= inicioDia() : ['nuevo', 'pago', 'preparando', 'listo'].indexOf(x.rec.estado) >= 0; });
+    var T = todos().filter(function (x) { return FILTRO === 'todos' ? (x.rec.creado || 0) >= inicioDia() : ['nuevo', 'pago', 'preparando', 'listo', 'reserva'].indexOf(x.rec.estado) >= 0; });
     if (SEL && !buscar(SEL)) SEL = '';
     if (!SEL) { var n = T.filter(function (x) { return x.rec.estado === 'nuevo'; })[0] || T[0]; SEL = n ? n.tok : ''; }
     var x = buscar(SEL);
@@ -1050,11 +1093,12 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
       x ? (yaImpreso(x.tok, 'comanda') ? 1 : 0) + '' + (yaImpreso(x.tok, 'factura') ? 1 : 0) : ''].join('|');
     if (!forzar && firma === F_PED && !(x && x.llega)) return;
     F_PED = firma;
-    var grupos = [['Nuevos', ['nuevo', 'pago']], ['En cocina', ['preparando']], ['Listos y en camino', ['listo']], ['Terminados', ['entregado', 'rechazado']]];
+    var grupos = [['Nuevos', ['nuevo', 'pago']], ['En cocina', ['preparando']], ['Listos y en camino', ['listo']], ['Reservas confirmadas', ['reserva']], ['Terminados', ['entregado', 'rechazado']]];
     var lista = '<div class="filtros"><button data-f="activos" class="' + (FILTRO === 'activos' ? 'on' : '') + '">Activos</button><button data-f="todos" class="' + (FILTRO === 'todos' ? 'on' : '') + '">Todos de hoy</button></div>';
     var hay = false;
     grupos.forEach(function (g) {
       var del = T.filter(function (o) { return g[1].indexOf(o.rec.estado) >= 0; });
+      if (g[1][0] === 'reserva') del.sort(function (a, b) { return ((a.rec.pedido.reserva || {}).ts || 0) - ((b.rec.pedido.reserva || {}).ts || 0); }); // la más próxima arriba
       if (!del.length) return; hay = true;
       lista += '<div class="grupo"><span>' + g[0] + '</span><span>' + del.length + '</span></div>' + del.map(miniHTML).join('');
     });
@@ -1096,6 +1140,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#FCFAF7}
   function vale(row) {
     var e = String(row.estado_pedido || '');
     if (e === 'cancelado' || row.restaurante_rechazado) return false;
+    if (row.tipo_entrega === 'reserva') return e === 'entregado' && Number(row.monto_total) > 0;
     return !!row.restaurante_aceptado || ['preparando', 'en_camino', 'listo', 'entregado', 'recogido'].indexOf(e) >= 0;
   }
   function pintarVentas() {

@@ -344,6 +344,16 @@
   // 6-dic-2026: pedido hecho desde el QR de una MESA del local (conversation_id 'mesa:<n>', El Rey del Ceviche): se sirve en la mesa.
   // Para todo lo demás cuenta como retiro (sin moto); aquí solo cambian los textos y no se muestra mapa.
   function mesaN() { var m = esSistema && String(pedido.conversation_id || '').match(/^mesa:([0-9A-Za-z-]{1,6})$/); return m ? m[1] : ''; }
+  // 9-dic-2026: RESERVA de mesa hecha en la página del local (El Chacarero), con o sin pedido anticipado: direccion_entrega =
+  // «Reserva AAAA-MM-DD HH:MM · N personas · motivo». Para todo lo demás cuenta como retiro (sin moto); aquí cambian los textos.
+  function resv() {
+    var m = esSistema && esRetiro() && String(pedido.direccion_entrega || '').match(/^Reserva (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) · (\d+) personas?(?: · (.+))?$/);
+    if (!m) return null;
+    var d = new Date(m[1] + 'T12:00:00Z'), n = Number(m[3]);
+    var dia = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][d.getUTCDay()] + ' ' + d.getUTCDate() + ' de ' +
+      ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][d.getUTCMonth()];
+    return { dia: dia, h: m[2], txt: dia + ' a las ' + m[2], gente: n + (n === 1 ? ' persona' : ' personas'), mot: m[4] || '' };
+  }
   function esDewan() { return !esSistema && /^app(man)?:/.test(String(pedido.conversation_id || '')); }
   function motoAsignada() { return !!(pedido.nombre_moto || pedido.motorizado_id); }
   // Local que reparte con SU motorizado (Quito): no hay moto DEWAN que buscar ni GPS que seguir.
@@ -387,6 +397,9 @@
     var e = pedido.estado_pedido;
     var retiro = esRetiro();
     if (esPaquete()) return textosPaquete(ix, e);
+    var rv = resv();
+    if (rv) return ix === 0 ? ['Reserva recibida', nomLocal() + ' está revisando su reserva del ' + rv.txt + '. Aquí mismo le confirma.']
+      : ['Reserva confirmada ✅', 'Le esperamos el ' + rv.txt + ' · ' + rv.gente + '.' + (parsearDetalle(pedido.detalle_pedido).items.length ? ' Su pedido estará listo para cuando lleguen.' : '')];
     if (ix === 0) return ['Pedido recibido', 'El local está revisando su pedido. En un momento le confirma el tiempo.'];
     if (ix === 1) {
       if (e === 'preparando') return ['En cocina 👨‍🍳', mesaN() ? 'Están preparando su pedido. Se lo llevamos a su mesa.' : retiro ? 'Están preparando su pedido. Aquí le avisamos cuando esté listo para retirar.' : 'Están preparando su pedido.'];
@@ -419,7 +432,7 @@
     if (ix == null) ix = pedido.restaurante_aceptado ? 1 : 0;
     ixActual = ix;
 
-    $('cod').textContent = 'Pedido ' + numeroPedido();
+    $('cod').textContent = (resv() ? 'Reserva ' : 'Pedido ') + numeroPedido();
     $('cargando').classList.add('oculto');
     $('contenido').classList.remove('oculto');
     if (demo || esDemoD) $('demoAviso').classList.remove('oculto');
@@ -433,7 +446,7 @@
       $('cod').textContent = [numeroPedido()].concat(hermanos.map(function (h) { return h.codigo_pedido || ('#' + h.id); })).join(' · ');
     }
     $('localSub').textContent = esPaquete() ? (tipoCarrera() === 'compra' ? 'Compra y entrega 🛒' : 'Recogida y entrega 📦')
-      : (mesaN() ? 'Mesa ' + mesaN() + ' · Para servir en el local' : esRetiro() ? 'Para retirar en el local' : 'Entrega a domicilio');
+      : (resv() ? 'Reserva de mesa · ' + resv().gente : mesaN() ? 'Mesa ' + mesaN() + ' · Para servir en el local' : esRetiro() ? 'Para retirar en el local' : 'Entrega a domicilio');
     if (local && local.logo_url) {
       $('logo').innerHTML = '<img src="' + esc(local.logo_url) + '" alt="" onerror="this.parentNode.textContent=\'' + esc(nom.charAt(0).toUpperCase()) + '\'">';
     } else if (esPaquete()) {
@@ -445,6 +458,7 @@
     // pasos según modalidad
     $('p1').textContent = esPaquete() ? (tipoCarrera() === 'compra' ? 'Comprando' : 'Recogiendo') : 'En cocina';
     $('p2').textContent = esRetiro() ? 'Listo' : 'En camino';
+    if (resv()) { $('p0').textContent = 'Recibida'; $('p1').textContent = 'Confirmada'; $('p2').textContent = 'Su día'; $('p3').textContent = 'Llegaron'; }
 
     var cancel = ix === -1, entregada = ix >= 3;
     $('cabecera').classList.toggle('oculto', cancel || entregada);
@@ -453,11 +467,11 @@
 
     if (cancel) {
       var motivo = pedido.restaurante_motivo_rechazo || '';
-      $('cancelado').innerHTML = '<b>😔 Pedido cancelado</b><br>' +
-        (motivo ? 'Motivo del local: ' + esc(motivo) + '<br>' : 'El local no pudo atender este pedido.<br>') +
+      $('cancelado').innerHTML = '<b>😔 ' + (resv() ? 'Reserva no confirmada' : 'Pedido cancelado') + '</b><br>' +
+        (motivo ? 'Motivo del local: ' + esc(motivo) + '<br>' : resv() ? 'El local no pudo tomar esta reserva.<br>' : 'El local no pudo atender este pedido.<br>') +
         'Si fue un error, escríbanos y lo volvemos a tomar.';
     } else if (entregada) {
-      $('finTitulo').textContent = tipoCarrera() === 'encomienda' ? '¡Paquete entregado!' : tipoCarrera() === 'compra' ? '¡Compra entregada!' : '¡Pedido entregado!';
+      $('finTitulo').textContent = resv() ? '¡Bienvenidos!' : tipoCarrera() === 'encomienda' ? '¡Paquete entregado!' : tipoCarrera() === 'compra' ? '¡Compra entregada!' : '¡Pedido entregado!';
       $('fraseFin').innerHTML = fraseEntregado(nom);
       pintarCalificacion();
     } else {
@@ -491,6 +505,7 @@
 
   function fraseEntregado(nom) {
     var gracias = esPaquete() ? 'Gracias por confiar en DEWAN.' : 'Gracias por pedir en ' + esc(nom) + '.';
+    if (resv()) return (pedido.fecha_entregado && !demo && !esDemoD ? 'Llegaron a las ' + hora(pedido.fecha_entregado) + '.<br>' : '') + 'Gracias por visitarnos en ' + esc(nom) + '.';
     var partes = [];
     if (pedido.fecha_entregado && !demo && !esDemoD) partes.push((mesaN() ? 'Servido' : esRetiro() ? 'Retirado' : 'Entregado') + ' a las ' + hora(pedido.fecha_entregado));
     if (!esRetiro() && pedido.nombre_moto) partes.push((partes.length ? 'por ' : 'Le entregó ') + esc(String(pedido.nombre_moto).trim().split(' ').slice(0, 2).join(' ')) + ' 🛵');
@@ -533,6 +548,7 @@
   }
 
   function eta(ix) {
+    if (resv()) return ''; // la reserva no tiene tiempo de cocina
     if (pedido.estado_pedido === 'llegado') return '';
     // Todo el tramo "en cocina" muestra la hora que puso el local (antes solo en `preparando`:
     // en cuanto se asignaba moto, el tiempo desaparecía aunque el pedido siguiera en cocina).
@@ -694,8 +710,12 @@
     try { navigator.clipboard.writeText(v).then(ok, ok); } catch (x) { ok(); }
   });
   function pintarDetalle() {
-    var d = parsearDetalle(pedido.detalle_pedido);
-    var h = '<h4>' + (tipoCarrera() === 'encomienda' ? 'Su encomienda' : tipoCarrera() === 'compra' ? 'Su compra' : 'Su pedido') + '</h4>';
+    var d = parsearDetalle(pedido.detalle_pedido), rv = resv();
+    if (rv) d.notas = d.notas.filter(function (n) { return !/^(📅|🎉|🍽️|🌐)/.test(n); });
+    var h = rv ? '<h4>Su reserva</h4><div class="fila"><div class="ic">📅</div><div><b>' + esc(rv.dia.charAt(0).toUpperCase() + rv.dia.slice(1)) + ' · ' + esc(rv.h) + '</b><br>' + esc(rv.gente) + (rv.mot ? ' · ' + esc(rv.mot) : '') + '</div></div>' +
+      '<div class="fila"><div class="ic">🏪</div><div><b>En el local:</b><br>' + esc(limpiar(pedido.direccion_retiro) || (local && local.direccion) || nomLocal()) + '</div></div>' +
+      (pedido.cliente_nombre && pedido.cliente_nombre !== 'Cliente' ? '<div class="fila"><div class="ic">👤</div><div>A nombre de ' + esc(pedido.cliente_nombre) + '</div></div>' : '') +
+      (d.items.length ? '<h4>Su pedido para ese día</h4>' : '') : '<h4>' + (tipoCarrera() === 'encomienda' ? 'Su encomienda' : tipoCarrera() === 'compra' ? 'Su compra' : 'Su pedido') + '</h4>';
     // Texto libre (encomienda / mandado escrito a mano): sin líneas "Nx plato" el bloque de
     // abajo ya muestra el texto completo → las notas serían el mismo texto repetido.
     if (!d.items.length) d.notas = [];
@@ -704,7 +724,7 @@
         h += '<div class="item"><div class="q">' + esc(it.q) + '×</div><div class="n">' + esc(it.n) + '</div>' +
           (it.p != null ? '<div class="p">' + dinero(it.p) + '</div>' : '') + '</div>';
       });
-    } else {
+    } else if (!rv) {
       h += '<div class="item"><div class="n" style="white-space:pre-line">' + esc(pedido.detalle_pedido || '—') + '</div></div>';
     }
     d.notas.forEach(function (n) { h += '<div class="item nota"><div class="n">' + esc(n) + '</div></div>'; });
@@ -717,10 +737,11 @@
     if (!esRetiro() && pedido.direccion_entrega) f += '<div class="fila"><div class="ic">🏠</div><div><b>Entregar en:</b><br>' + esc(limpiar(pedido.direccion_entrega)) + '</div></div>';
     // Locales con varias sucursales (Super Happy Norte/Avenida): manda la sucursal guardada en el pedido,
     // no la dirección principal del local (antes el retiro del Norte decía la dirección de la Avenida).
-    if (mesaN()) f += '<div class="fila"><div class="ic">🍽️</div><div><b>Mesa ' + esc(mesaN()) + '</b><br>' + esc((local && local.nombre) || pedido.restaurante || '') + '</div></div>';
+    if (rv) f = ''; // ya va arriba, en «Su reserva»
+    else if (mesaN()) f += '<div class="fila"><div class="ic">🍽️</div><div><b>Mesa ' + esc(mesaN()) + '</b><br>' + esc((local && local.nombre) || pedido.restaurante || '') + '</div></div>';
     else if (esRetiro()) f += '<div class="fila"><div class="ic">🏪</div><div><b>Retirar en:</b><br>' + esc(limpiar(pedido.direccion_retiro) || (local && local.direccion) || pedido.restaurante || '') + '</div></div>';
     if (pedido.cliente_nombre && pedido.cliente_nombre !== 'Cliente') f += '<div class="fila"><div class="ic">👤</div><div>' + esc(pedido.cliente_nombre) + '</div></div>';
-    if (f) h += '<h4>Entrega</h4>' + f;
+    if (f && !rv) h += '<h4>Entrega</h4>' + f;
     $('detalle').innerHTML = h + '<div style="height:6px"></div>';
 
     // plata
@@ -744,7 +765,7 @@
     var total = totalCerrado ? comida : Math.max(0, comida + envio - cupon);
     var p = '';
     var pago = pedido.metodo_pago ? String(pedido.metodo_pago).charAt(0).toUpperCase() + String(pedido.metodo_pago).slice(1) : d.pago;
-    if (pago) p += '<span class="pago">💳 ' + esc(pago) + '</span>';
+    if (pago && !(resv() && !d.items.length)) p += '<span class="pago">💳 ' + esc(pago) + '</span>'; // reserva sin pedido: no hay nada que pagar
     if (recibo > 0) {
       p += '<div style="background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;font-size:13px;line-height:1.45;' +
         'border-radius:10px;padding:8px 10px;margin:6px 0">🧾 El local cobró <b>' + dinero(recibo) +
@@ -1016,7 +1037,7 @@
     el.classList.toggle('mostrar', !!si);
     // El botón de avisos se ofrece mientras el pedido está en curso
     var a = avisador();
-    $('btnAvisar').classList.toggle('mostrar', ix >= 0 && ix <= 2 && !esPropio() && !mesaN()); // en la mesa no hay moto que esperar // su motorizado: sin GPS, no hay «llegando»
+    $('btnAvisar').classList.toggle('mostrar', ix >= 0 && ix <= 2 && !esPropio() && !mesaN() && !resv()); // en la mesa no hay moto que esperar // su motorizado: sin GPS, no hay «llegando»
     if (a) {
       var nom = (local && local.nombre) || pedido.restaurante || 'Su pedido';
       if (ix === 2 && !esRetiro()) a.avisar('encamino', { titulo: '🛵 Su pedido salió', cuerpo: nom + ' · el motorizado va hacia usted', tono: 'suave' });
