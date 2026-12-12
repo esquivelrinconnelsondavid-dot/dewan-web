@@ -1,3 +1,3 @@
-app: 1.5.30 (web)
-commit: 142b92d
-compilada: 2026-11-29 11:34
+app: 1.5.32 (web)
+commit: 25996bd
+compilada: 2026-12-12 17:53
